@@ -1,0 +1,148 @@
+# Arquitetura: app de acompanhamento de glicemia
+
+Última atualização: 18/12/2026
+
+Este documento descreve como construir o que está definido em [PROJETO.md](PROJETO.md). As escolhas técnicas abaixo são propostas, exceto as já decididas lá.
+
+## 1. Visão geral
+
+```
+Navegador (celular ou computador)          Servidor gratuito
++-------------------------------+          +------------------+      +------------+
+| Angular (PWA)                 |  HTTPS   | Quarkus          |      | PostgreSQL |
+| IndexedDB: cópia local e fila | <------> | API REST         | <--> |            |
++-------------------------------+          | arquivos Angular |      +------------+
+                                           +------------------+
+```
+
+- **Uma única publicação:** o Quarkus entrega a API e os arquivos do Angular no mesmo endereço. Isso simplifica o login e ocupa só um serviço gratuito.
+- **Local primeiro:** as telas leem e gravam no IndexedDB, o banco de dados do navegador. A sincronização acontece em segundo plano, com o app aberto.
+- **Cores e resumo calculados no Angular:** assim funcionam offline, com a regra em um só lugar. Mudar a meta recalcula também o histórico.
+
+## 2. Tecnologias
+
+| Parte | Escolha |
+|---|---|
+| API | Quarkus REST, com Hibernate Validator |
+| Acesso ao banco | Hibernate ORM com Panache |
+| Evolução do banco | Flyway |
+| Interface | Angular, com o suporte oficial a PWA |
+| Banco local | IndexedDB, com a biblioteca Dexie |
+| Testes | JUnit e REST Assured no servidor, Playwright nas telas |
+
+Versões adotadas na etapa 1: Java 25 (LTS), Quarkus 3.40 (LTS), Angular 22 e PostgreSQL 17.
+
+## 3. Modelo de dados
+
+**usuario:** `id`, `nome`, `email` (único), `senha_hash`, `papel` (ADMIN ou USUARIO), `ativo`, `revisao_atual`
+
+**sessao:** `token_hash`, `usuario_id`, `expira_em`
+
+**link_acesso:** `id`, `tipo` (CONVITE ou NOVA_SENHA), `token_hash`, `usuario_id` (só para nova senha), `criado_por`, `expira_em`, `usado_em`
+
+**meta** (uma por usuário): `usuario_id`, `limite_baixo` (70), `pre_min` (80), `pre_max` (130), `pos_max` (180)
+
+**medicao**
+
+| Campo | Observação |
+|---|---|
+| `id` | UUID gerado no aparelho, para poder criar offline |
+| `usuario_id` | Definido pelo servidor a partir do login, nunca pelo que o navegador envia |
+| `valor_mg_dl` | Inteiro. Vazio somente quando `leitura` é LO ou HI |
+| `leitura` | NORMAL, LO ou HI |
+| `medido_em`, `fuso` | Instante e fuso do aparelho, para o registro aparecer no dia certo |
+| `momento` | JEJUM, ANTES_REFEICAO, DEPOIS_REFEICAO, AO_DEITAR, OUTRO |
+| `insulina_basal`, `insulina_rapida` | Opcionais, em unidades, aceitam meia unidade |
+| `refeicao`, `carboidratos_g` | Opcionais |
+| `notas` | Opcional |
+| `editado_em` | Hora da edição no aparelho |
+| `excluido` | Exclusão lógica, para que os outros aparelhos saibam dela |
+| `revisao` | Número crescente por usuário, definido pelo servidor |
+
+**medicao_remedio:** `id`, `medicao_id`, `nome`, `dose`
+
+## 4. Regras de classificação
+
+Aplicadas nesta ordem:
+
+1. LO, ou valor abaixo de `limite_baixo`: **Baixo**.
+2. HI: **Alto**.
+3. Jejum ou antes da refeição: acima de `pre_max` é **Alto**; caso contrário, **Na faixa**.
+4. Depois da refeição: a partir de `pos_max` é **Alto**; caso contrário, **Na faixa**.
+5. Ao deitar ou outro: cor neutra, sem rótulo.
+
+Valores entre `limite_baixo` e `pre_min` (70 a 79, no padrão) contam como **Na faixa**. `pre_min` serve como referência visual no gráfico.
+
+**Resumo:** LO e HI não entram na média, no menor nem no maior valor, por não terem número, mas entram no percentual na faixa. "Ao deitar" e "outro" entram na média, mas não no percentual. A tela mostra quantas medições cada número considera.
+
+**Digitação:** aceitar de 10 a 999 mg/dL e pedir confirmação abaixo de 40 ou acima de 400. A confirmação pergunta só se o número está correto, sem orientação de saúde.
+
+## 5. Telas
+
+1. **Entrar**
+2. **Criar conta ou nova senha**, aberta por um link
+3. **Nova medição** (tela inicial): valor com teclado numérico, momento em botões, data e hora já preenchidas. Os opcionais ficam recolhidos em "Adicionar detalhes"
+4. **Histórico:** lista por dia, com edição, exclusão e sinal de pendente de envio
+5. **Análise:** gráfico e resumo de 7, 14, 30 ou 90 dias
+6. **Configurações:** metas pessoais e sair
+7. **Administração:** gerar links e desativar contas
+
+No celular, o menu fica embaixo. Em telas maiores, fica na lateral.
+
+## 6. Sincronização offline
+
+1. Ao salvar, o registro vai para o IndexedDB e entra na fila de envio, na mesma transação.
+2. O app sincroniza ao abrir, ao voltar ao primeiro plano, quando a conexão retorna e após cada registro. Não depende de sincronização com o app fechado, que nem todos os navegadores oferecem.
+3. Primeiro envia a fila, depois busca tudo que tem `revisao` maior que a última recebida.
+4. Reenviar o mesmo registro não cria duplicata, porque o `id` vem do aparelho.
+5. **Conflito:** vale o `editado_em` mais recente. O servidor limita horários no futuro à sua própria hora.
+6. O servidor incrementa `revisao_atual` na mesma transação da gravação, para nenhum aparelho perder alterações.
+
+**Cuidados**
+- Sessão expirada não apaga registros pendentes. O envio continua após um novo login da mesma conta.
+- Sair da conta apaga os dados locais. Se houver pendências, o app tenta enviar e avisa antes de apagar.
+- O navegador pode limpar dados locais em alguns casos. O app pede armazenamento persistente e recomenda a instalação.
+
+## 7. API
+
+| Método e caminho | Uso |
+|---|---|
+| `POST /api/sessao`, `DELETE /api/sessao` | Entrar e sair |
+| `GET /api/eu` | Dados da conta |
+| `POST /api/links/usar` | Criar conta ou definir nova senha |
+| `GET /api/medicoes?desde={revisao}` | Buscar alterações |
+| `PUT /api/medicoes/{id}` | Criar, editar ou excluir (com `excluido`) |
+| `GET /api/metas`, `PUT /api/metas` | Metas pessoais |
+| `POST /api/admin/links` | Gerar convite ou link de nova senha |
+| `GET /api/admin/usuarios`, `PATCH /api/admin/usuarios/{id}` | Listar e desativar contas |
+
+## 8. Segurança e privacidade
+
+- Senhas com ao menos 10 caracteres, guardadas com bcrypt.
+- Sessão de 30 dias em cookie `HttpOnly`, `Secure` e `SameSite=Strict`. Contra CSRF, pedidos que alteram dados exigem o cabeçalho `X-Glicemia`.
+- Toda consulta é filtrada pelo usuário logado, com testes que tentam acessar dados de outra conta.
+- O administrador gerencia contas, mas **não vê medições de ninguém pelo app**. Quem administra o banco de dados tem acesso técnico a elas.
+- Links de uso único e com validade: 7 dias para convite, 1 hora para nova senha.
+- Limite de 10 tentativas de login por e-mail a cada 15 minutos.
+- Logs sem valores de saúde, senhas ou tokens.
+- O primeiro administrador é criado por variáveis de ambiente na primeira execução.
+
+**Sem serviço de e-mail:** o administrador gera o link e o envia por onde preferir, como WhatsApp. Evita um serviço extra, mas a recuperação de senha depende do administrador.
+
+## 9. Etapas de desenvolvimento
+
+| Etapa | Entrega | Pronta quando |
+|---|---|---|
+| 1. Base (concluída em 18/12/2026) | Quarkus, Angular e PostgreSQL rodando no computador, login do administrador | O administrador entra e sai |
+| 2. Registro | Criar, editar, excluir e listar por dia, com cores e confirmação. Ainda online | O fluxo principal funciona no celular e no computador |
+| 3. Contas | Convites, nova senha e metas pessoais | Duas contas funcionam sem uma ver os dados da outra |
+| 4. Offline | Instalação, IndexedDB e sincronização | Registros feitos em modo avião chegam ao servidor sem perda nem duplicata |
+| 5. Análise | Gráfico e resumo | Os números conferem com um conjunto de dados conhecido |
+| 6. Publicação | Angular entregue pelo Quarkus, provedor gratuito, HTTPS e backup | O app funciona pela internet e um backup foi restaurado com sucesso |
+
+Na etapa 2, o registro já usa `id` gerado no aparelho e `revisao`, para a etapa 4 não exigir mudança no banco.
+
+## 10. A decidir
+
+- Provedor gratuito. Verificar memória, pausa por inatividade, limite e validade do banco, e backup.
+- Executável nativo ou Java tradicional, conforme a memória do provedor.

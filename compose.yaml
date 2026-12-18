@@ -1,0 +1,19 @@
+# Banco de dados para desenvolvimento. Acessível somente neste computador.
+name: glicemia
+services:
+  banco:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: glicemia
+      POSTGRES_USER: glicemia
+      POSTGRES_PASSWORD: glicemia
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - dados:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U glicemia"]
+      interval: 2s
+      retries: 30
+volumes:
+  dados:

@@ -1,0 +1,9 @@
+<header>
+  <strong>Glicemia</strong>
+  <button type="button" class="secundario" (click)="sair()">Sair</button>
+</header>
+<main>
+  <h1>Olá, {{ usuario()?.nome }}</h1>
+  <p>O registro de medições chega na próxima etapa.</p>
+  <p class="erro" role="alert">{{ erro() }}</p>
+</main>

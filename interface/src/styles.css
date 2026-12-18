@@ -1,0 +1,64 @@
+:root {
+  color-scheme: light dark;
+  --fundo: light-dark(#f7f9f9, #12191a);
+  --texto: light-dark(#17262a, #e6eeee);
+  --campo: light-dark(#ffffff, #1b2526);
+  --borda: light-dark(#7d8f92, #6c7f82);
+  --principal: light-dark(#0b6470, #7fd0da);
+  --sobre-principal: light-dark(#ffffff, #06282d);
+  --erro: light-dark(#a3231d, #ffb0a8);
+}
+
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+h1 {
+  margin: 0 0 1.25rem;
+  font-size: 1.75rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+/* 16px ou mais evita o zoom automático do iPhone ao tocar no campo. */
+input,
+button {
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+  border: 1px solid var(--borda);
+  border-radius: 0.5rem;
+  font: inherit;
+}
+
+input {
+  width: 100%;
+  background: var(--campo);
+  color: var(--texto);
+}
+
+button {
+  border-color: var(--principal);
+  background: var(--principal);
+  color: var(--sobre-principal);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button.secundario {
+  background: transparent;
+  color: var(--principal);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid var(--principal);
+  outline-offset: 2px;
+}

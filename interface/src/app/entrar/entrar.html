@@ -1,0 +1,16 @@
+<main>
+  <h1>Glicemia</h1>
+  <form [formGroup]="formulario" (ngSubmit)="entrar()" novalidate>
+    <label for="email">E-mail</label>
+    <input id="email" type="email" formControlName="email" autocomplete="username" />
+
+    <label for="senha">Senha</label>
+    <input id="senha" type="password" formControlName="senha" autocomplete="current-password" />
+
+    <p class="erro" role="alert">{{ erro() }}</p>
+
+    <button type="submit" [disabled]="enviando()">
+      {{ enviando() ? 'Entrando...' : 'Entrar' }}
+    </button>
+  </form>
+</main>
