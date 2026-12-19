@@ -1,0 +1,133 @@
+form,
+.detalhes {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.detalhes {
+  padding-top: 1rem;
+}
+
+label,
+legend {
+  display: block;
+  margin-bottom: 0.375rem;
+  padding: 0;
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.linha {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.valor {
+  flex: 1;
+  min-width: 0;
+  min-height: 3.5rem;
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+
+button[aria-pressed='true'] {
+  background: var(--principal);
+  color: var(--sobre-principal);
+}
+
+.ajuda {
+  margin: 0.375rem 0 0;
+  color: var(--texto-secundario);
+  font-size: 0.875rem;
+}
+
+.opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.opcao {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 0.875rem;
+  border: 1px solid var(--borda);
+  border-radius: 0.5rem;
+  background: var(--campo);
+  cursor: pointer;
+}
+
+.opcao input {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.opcao:has(:checked) {
+  border-color: var(--principal);
+  background: var(--principal);
+  color: var(--sobre-principal);
+  font-weight: 600;
+}
+
+.opcao:has(:focus-visible) {
+  outline: 3px solid var(--principal);
+  outline-offset: 2px;
+}
+
+summary {
+  padding: 0.625rem 0;
+  color: var(--principal);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dupla,
+.remedio {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 0.75rem;
+  align-items: end;
+}
+
+.remedio {
+  margin-bottom: 0.75rem;
+}
+
+.principal {
+  flex: 1;
+}
+
+.erro:empty {
+  display: none;
+}
+
+.confirmacao {
+  padding: 1rem;
+  border: 2px solid var(--principal);
+  border-radius: 0.5rem;
+}
+
+.confirmacao p {
+  margin: 0 0 0.75rem;
+}
+
+.salva {
+  margin: 0 0 1.25rem;
+}
+
+.salva .faixa {
+  margin-left: 0.5rem;
+}

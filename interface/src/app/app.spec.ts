@@ -50,7 +50,7 @@ describe('login', () => {
 
   it('mostra o início quando há sessão', async () => {
     const pagina = await abrir(200);
-    expect(pagina.textContent).toContain('Olá, Ana');
+    expect(pagina.textContent).toContain('Nova medição');
   });
 
   it('pede login sem sessão e entra', async () => {
@@ -59,7 +59,7 @@ describe('login', () => {
     const pedido = enviar(pagina);
     expect(pedido.request.headers.get('X-Glicemia')).toBe('1');
     pedido.flush(ANA);
-    await vi.waitFor(() => expect(pagina.textContent).toContain('Olá, Ana'));
+    await vi.waitFor(() => expect(pagina.textContent).toContain('Nova medição'));
   });
 
   it('explica credenciais incorretas', async () => {

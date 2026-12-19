@@ -1,0 +1,20 @@
+<header>
+  <span class="nome">{{ usuario()?.nome }}</span>
+  <button type="button" class="secundario" (click)="sair()">Sair</button>
+</header>
+<nav aria-label="Principal">
+  <a
+    routerLink="/"
+    routerLinkActive="atual"
+    [routerLinkActiveOptions]="{ exact: true }"
+    ariaCurrentWhenActive="page"
+    >Nova medição</a
+  >
+  <a routerLink="/historico" routerLinkActive="atual" ariaCurrentWhenActive="page">Histórico</a>
+</nav>
+<main>
+  @if (erro()) {
+    <p class="erro" role="alert">{{ erro() }}</p>
+  }
+  <router-outlet />
+</main>

@@ -7,13 +7,23 @@
   --principal: light-dark(#0b6470, #7fd0da);
   --sobre-principal: light-dark(#ffffff, #06282d);
   --erro: light-dark(#a3231d, #ffb0a8);
+  --texto-secundario: light-dark(#4b5c60, #a9b8ba);
+  --divisoria: light-dark(#d5dddd, #2e3a3c);
+  --baixo: light-dark(#8f1239, #ffb3c7);
+  --baixo-fundo: light-dark(#fde3ea, #4a1526);
+  --na-faixa: light-dark(#14532d, #a7e8bd);
+  --na-faixa-fundo: light-dark(#ddf3e4, #143a23);
+  --alto: light-dark(#7a3b00, #ffcf99);
+  --alto-fundo: light-dark(#ffe8cc, #47290a);
 }
 
 body {
   margin: 0;
   background: var(--fundo);
   color: var(--texto);
-  font: 1rem/1.5 system-ui, sans-serif;
+  font:
+    1rem/1.5 system-ui,
+    sans-serif;
 }
 
 h1 {
@@ -25,6 +35,7 @@ h1 {
 
 /* 16px ou mais evita o zoom automático do iPhone ao tocar no campo. */
 input,
+textarea,
 button {
   box-sizing: border-box;
   min-height: 2.75rem;
@@ -34,7 +45,8 @@ button {
   font: inherit;
 }
 
-input {
+input,
+textarea {
   width: 100%;
   background: var(--campo);
   color: var(--texto);
@@ -53,6 +65,11 @@ button.secundario {
   color: var(--principal);
 }
 
+textarea {
+  padding-block: 0.625rem;
+  resize: vertical;
+}
+
 button:disabled {
   opacity: 0.6;
   cursor: default;
@@ -61,4 +78,36 @@ button:disabled {
 :focus-visible {
   outline: 3px solid var(--principal);
   outline-offset: 2px;
+}
+
+a {
+  color: var(--principal);
+}
+
+.erro {
+  margin: 0;
+  color: var(--erro);
+}
+
+.faixa {
+  padding: 0.125rem 0.5rem;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.faixa[data-faixa='Baixo'] {
+  background: var(--baixo-fundo);
+  color: var(--baixo);
+}
+
+.faixa[data-faixa='Na faixa'] {
+  background: var(--na-faixa-fundo);
+  color: var(--na-faixa);
+}
+
+.faixa[data-faixa='Alto'] {
+  background: var(--alto-fundo);
+  color: var(--alto);
 }

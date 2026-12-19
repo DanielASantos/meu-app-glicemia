@@ -1,0 +1,183 @@
+<h1>{{ titulo() }}</h1>
+
+@if (salva(); as s) {
+  <p class="salva" role="status">
+    Medição salva: <strong>{{ s.texto }}</strong>
+    @if (s.faixa) {
+      <span class="faixa" [attr.data-faixa]="s.faixa">{{ s.faixa }}</span>
+    }
+  </p>
+}
+
+@if (pronto()) {
+  <form [formGroup]="formulario" (ngSubmit)="salvar()" novalidate>
+    <div>
+      <label for="valor">Glicemia (mg/dL)</label>
+      <div class="linha">
+        <input
+          id="valor"
+          class="valor"
+          inputmode="numeric"
+          autocomplete="off"
+          maxlength="3"
+          formControlName="valor"
+          [placeholder]="leitura() === 'NORMAL' ? '' : leitura()"
+          (input)="digitouValor()"
+        />
+        <button
+          type="button"
+          class="secundario"
+          [attr.aria-pressed]="leitura() === 'LO'"
+          (click)="alternarLeitura('LO')"
+        >
+          LO
+        </button>
+        <button
+          type="button"
+          class="secundario"
+          [attr.aria-pressed]="leitura() === 'HI'"
+          (click)="alternarLeitura('HI')"
+        >
+          HI
+        </button>
+      </div>
+      <p class="ajuda">Se o aparelho mostrou LO ou HI no lugar do número, toque no botão.</p>
+    </div>
+
+    <fieldset>
+      <legend>Momento</legend>
+      <div class="opcoes">
+        @for (m of momentos; track m.codigo) {
+          <label class="opcao">
+            <input
+              type="radio"
+              formControlName="momento"
+              [id]="'momento-' + m.codigo"
+              [value]="m.codigo"
+            />
+            {{ m.nome }}
+          </label>
+        }
+      </div>
+    </fieldset>
+
+    <div>
+      <label for="quando">Data e hora</label>
+      <input id="quando" type="datetime-local" formControlName="quando" />
+    </div>
+
+    <details [open]="detalhesAbertos()" (toggle)="detalhesAbertos.set($any($event.target).open)">
+      <summary>Adicionar detalhes</summary>
+      <div class="detalhes">
+        <div class="dupla">
+          <div>
+            <label for="insulina-basal">Insulina basal (U)</label>
+            <input
+              id="insulina-basal"
+              inputmode="decimal"
+              autocomplete="off"
+              formControlName="insulinaBasal"
+            />
+          </div>
+          <div>
+            <label for="insulina-rapida">Insulina rápida (U)</label>
+            <input
+              id="insulina-rapida"
+              inputmode="decimal"
+              autocomplete="off"
+              formControlName="insulinaRapida"
+            />
+          </div>
+        </div>
+        <div>
+          <label for="refeicao">Refeição</label>
+          <input id="refeicao" maxlength="500" formControlName="refeicao" />
+        </div>
+        <div>
+          <label for="carboidratos">Carboidratos (g)</label>
+          <input
+            id="carboidratos"
+            inputmode="numeric"
+            autocomplete="off"
+            formControlName="carboidratos"
+          />
+        </div>
+        <div formArrayName="remedios">
+          @for (r of remedios.controls; track r; let i = $index) {
+            <div class="remedio" [formGroupName]="i">
+              <div>
+                <label [for]="'remedio-' + i">Remédio</label>
+                <input [id]="'remedio-' + i" maxlength="100" formControlName="nome" />
+              </div>
+              <div>
+                <label [for]="'dose-' + i">Dose</label>
+                <input [id]="'dose-' + i" maxlength="50" formControlName="dose" />
+              </div>
+              @if (remedios.length > 1) {
+                <button type="button" class="secundario" (click)="removerRemedio(i)">
+                  Remover remédio
+                </button>
+              }
+            </div>
+          }
+          @if (remedios.length < maximoRemedios) {
+            <button type="button" class="secundario" (click)="adicionarRemedio()">
+              Outro remédio
+            </button>
+          }
+        </div>
+        <div>
+          <label for="notas">Notas</label>
+          <textarea id="notas" rows="3" maxlength="1000" formControlName="notas"></textarea>
+        </div>
+      </div>
+    </details>
+
+    <p class="erro" role="alert">{{ erro() }}</p>
+
+    @switch (confirmando()) {
+      @case ('valor') {
+        <div class="confirmacao" role="alert">
+          <p>
+            <strong>{{ formulario.value.valor }} mg/dL</strong> é um valor incomum. O número está
+            correto?
+          </p>
+          <div class="linha">
+            <button type="button" [disabled]="ocupado()" (click)="salvar(true)">Sim, salvar</button>
+            <button type="button" class="secundario" (click)="confirmando.set(null)">
+              Corrigir
+            </button>
+          </div>
+        </div>
+      }
+      @case ('exclusao') {
+        <div class="confirmacao" role="alert">
+          <p>Excluir esta medição? Não é possível desfazer.</p>
+          <div class="linha">
+            <button type="button" [disabled]="ocupado()" (click)="excluir()">Sim, excluir</button>
+            <button type="button" class="secundario" (click)="confirmando.set(null)">
+              Cancelar
+            </button>
+          </div>
+        </div>
+      }
+      @default {
+        <div class="linha">
+          <button type="submit" class="principal" [disabled]="ocupado()">
+            {{ ocupado() ? 'Salvando...' : 'Salvar' }}
+          </button>
+          @if (editando) {
+            <button type="button" class="secundario" (click)="confirmando.set('exclusao')">
+              Excluir
+            </button>
+          }
+        </div>
+      }
+    }
+  </form>
+} @else if (ocupado()) {
+  <p>Carregando...</p>
+} @else {
+  <p class="erro" role="alert">{{ erro() }}</p>
+  <p><a routerLink="/historico">Voltar ao histórico</a></p>
+}

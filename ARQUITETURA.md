@@ -56,10 +56,10 @@ Versões adotadas na etapa 1: Java 25 (LTS), Quarkus 3.40 (LTS), Angular 22 e Po
 | `refeicao`, `carboidratos_g` | Opcionais |
 | `notas` | Opcional |
 | `editado_em` | Hora da edição no aparelho |
-| `excluido` | Exclusão lógica, para que os outros aparelhos saibam dela |
+| `excluido` | Exclusão lógica, para que os outros aparelhos saibam dela. O conteúdo da medição é apagado |
 | `revisao` | Número crescente por usuário, definido pelo servidor |
 
-**medicao_remedio:** `id`, `medicao_id`, `nome`, `dose`
+**medicao_remedio:** `medicao_id`, `ordem`, `nome`, `dose`
 
 ## 4. Regras de classificação
 
@@ -134,7 +134,7 @@ No celular, o menu fica embaixo. Em telas maiores, fica na lateral.
 | Etapa | Entrega | Pronta quando |
 |---|---|---|
 | 1. Base (concluída em 18/12/2026) | Quarkus, Angular e PostgreSQL rodando no computador, login do administrador | O administrador entra e sai |
-| 2. Registro | Criar, editar, excluir e listar por dia, com cores e confirmação. Ainda online | O fluxo principal funciona no celular e no computador |
+| 2. Registro (concluída em 18/12/2026) | Criar, editar, excluir e listar por dia, com cores e confirmação. Ainda online | O fluxo principal funciona no celular e no computador |
 | 3. Contas | Convites, nova senha e metas pessoais | Duas contas funcionam sem uma ver os dados da outra |
 | 4. Offline | Instalação, IndexedDB e sincronização | Registros feitos em modo avião chegam ao servidor sem perda nem duplicata |
 | 5. Análise | Gráfico e resumo | Os números conferem com um conjunto de dados conhecido |

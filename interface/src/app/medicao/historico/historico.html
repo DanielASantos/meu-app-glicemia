@@ -1,0 +1,41 @@
+<h1>Histórico</h1>
+
+@if (erro()) {
+  <p class="erro" role="alert">{{ erro() }}</p>
+  <button type="button" class="secundario" (click)="carregar()">Tentar de novo</button>
+}
+
+@for (grupo of dias().slice(0, limite()); track grupo.dia) {
+  <section>
+    <h2>{{ grupo.nome }}</h2>
+    <ul>
+      @for (m of grupo.linhas; track m.id) {
+        <li>
+          <a [routerLink]="['/medicoes', m.id]">
+            <span class="hora">{{ m.hora }}</span>
+            <span class="centro">
+              <strong>{{ m.valor }}</strong>
+              <span class="momento">{{ m.momento }}</span>
+              @if (m.detalhes) {
+                <span class="detalhes">{{ m.detalhes }}</span>
+              }
+            </span>
+            @if (m.faixa) {
+              <span class="faixa" [attr.data-faixa]="m.faixa">{{ m.faixa }}</span>
+            }
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
+} @empty {
+  @if (carregando()) {
+    <p>Carregando...</p>
+  } @else if (!erro()) {
+    <p>Nenhuma medição ainda. <a routerLink="/">Registrar a primeira</a></p>
+  }
+}
+
+@if (dias().length > limite()) {
+  <button type="button" class="secundario" (click)="mostrarMais()">Mostrar dias anteriores</button>
+}

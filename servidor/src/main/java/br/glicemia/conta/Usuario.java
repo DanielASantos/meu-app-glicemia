@@ -22,6 +22,9 @@ public class Usuario extends PanacheEntityBase {
     @Enumerated(EnumType.STRING)
     public Papel papel;
     public boolean ativo = true;
+    /** Última revisão dada a uma medição deste usuário. */
+    @Column(name = "revisao_atual")
+    public long revisaoAtual;
 
     public static Usuario porEmail(String email) {
         return find("email", normalizar(email)).firstResult();

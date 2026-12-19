@@ -1,13 +1,14 @@
 import { Component, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Conta } from '../conta/conta';
 
 @Component({
-  selector: 'app-inicio',
-  styleUrl: './inicio.css',
-  templateUrl: './inicio.html',
+  imports: [RouterLink, RouterLinkActive, RouterOutlet],
+  selector: 'app-moldura',
+  styleUrl: './moldura.css',
+  templateUrl: './moldura.html',
 })
-export class Inicio {
+export class Moldura {
   private readonly conta = inject(Conta);
   private readonly router = inject(Router);
 
