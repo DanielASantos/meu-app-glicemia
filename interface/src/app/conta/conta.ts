@@ -32,6 +32,16 @@ export class Conta {
     );
   }
 
+  /** Cria a conta ou troca a senha, conforme o link, e já entra. */
+  async usarLink(dados: {
+    token: string;
+    nome?: string;
+    email?: string;
+    senha: string;
+  }): Promise<void> {
+    this._usuario.set(await firstValueFrom(this.http.post<Usuario>('/api/links/usar', dados)));
+  }
+
   async sair(): Promise<void> {
     await firstValueFrom(this.http.delete('/api/sessao'));
     this._usuario.set(null);

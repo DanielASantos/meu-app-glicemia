@@ -1,8 +1,9 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { fusoAtual, nomeDoDia, paraLocal } from '../datas';
-import { Medicao, classificar, nomeMomento, textoValor } from '../medicao';
+import { Faixa, Medicao, nomeMomento, textoValor } from '../medicao';
 import { Medicoes, mensagemDeErro } from '../medicoes';
+import { MinhasMetas } from '../metas';
 
 const DIAS_POR_VEZ = 14;
 
@@ -14,6 +15,7 @@ const DIAS_POR_VEZ = 14;
 })
 export class Historico {
   private readonly medicoes = inject(Medicoes);
+  private readonly metas = inject(MinhasMetas);
 
   protected readonly carregando = signal(true);
   protected readonly erro = signal('');
@@ -25,7 +27,7 @@ export class Historico {
     for (const m of this.medicoes.lista()) {
       const [dia, hora] = paraLocal(new Date(m.medidoEm), m.fuso).split('T');
       if (!grupos.has(dia)) grupos.set(dia, []);
-      grupos.get(dia)!.push(linha(m, hora));
+      grupos.get(dia)!.push(linha(m, hora, this.metas.faixa(m)));
     }
     return [...grupos]
       .sort(([a], [b]) => b.localeCompare(a))
@@ -40,7 +42,7 @@ export class Historico {
     this.carregando.set(true);
     this.erro.set('');
     try {
-      await this.medicoes.atualizar();
+      await Promise.all([this.medicoes.atualizar(), this.metas.carregar()]);
     } catch (erro) {
       this.erro.set(mensagemDeErro(erro));
     } finally {
@@ -53,7 +55,7 @@ export class Historico {
   }
 }
 
-function linha(m: Medicao, hora: string) {
+function linha(m: Medicao, hora: string, faixa: Faixa | null) {
   const numero = (n: number) => n.toLocaleString('pt-BR');
   const detalhes = [
     m.insulinaBasal !== null && `Basal ${numero(m.insulinaBasal)} U`,
@@ -68,7 +70,7 @@ function linha(m: Medicao, hora: string) {
     hora,
     valor: textoValor(m),
     momento: nomeMomento(m.momento),
-    faixa: classificar(m),
+    faixa,
     detalhes: detalhes.join(' · '),
   };
 }

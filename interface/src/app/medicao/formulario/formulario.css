@@ -40,12 +40,6 @@ button[aria-pressed='true'] {
   color: var(--sobre-principal);
 }
 
-.ajuda {
-  margin: 0.375rem 0 0;
-  color: var(--texto-secundario);
-  font-size: 0.875rem;
-}
-
 .opcoes {
   display: flex;
   flex-wrap: wrap;

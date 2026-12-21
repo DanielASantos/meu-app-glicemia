@@ -1,6 +1,6 @@
 <h1>{{ titulo() }}</h1>
 
-@if (salva(); as s) {
+@if (resultado(); as s) {
   <p class="salva" role="status">
     Medição salva: <strong>{{ s.texto }}</strong>
     @if (s.faixa) {

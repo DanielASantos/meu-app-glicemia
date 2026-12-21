@@ -3,18 +3,9 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { fusoAtual, paraInstante, paraLocal } from '../datas';
-import {
-  DadosMedicao,
-  Faixa,
-  Leitura,
-  MOMENTOS,
-  Medicao,
-  Momento,
-  classificar,
-  incomum,
-  textoValor,
-} from '../medicao';
+import { DadosMedicao, Leitura, MOMENTOS, Medicao, Momento, incomum, textoValor } from '../medicao';
 import { Medicoes, mensagemDeErro } from '../medicoes';
+import { MinhasMetas } from '../metas';
 
 const MAXIMO_REMEDIOS = 20;
 
@@ -37,6 +28,7 @@ class Invalido extends Error {
 })
 export class Formulario {
   private readonly medicoes = inject(Medicoes);
+  private readonly metas = inject(MinhasMetas);
   private readonly router = inject(Router);
   private readonly fb = inject(NonNullableFormBuilder);
 
@@ -52,7 +44,12 @@ export class Formulario {
   protected readonly ocupado = signal(false);
   protected readonly erro = signal('');
   protected readonly confirmando = signal<'valor' | 'exclusao' | null>(null);
-  protected readonly salva = signal<{ texto: string; faixa: Faixa | null } | null>(null);
+  protected readonly salva = signal<Medicao | null>(null);
+  /** Calculado à parte, porque as metas podem chegar depois de salvar. */
+  protected readonly resultado = computed(() => {
+    const m = this.salva();
+    return m && { texto: textoValor(m), faixa: this.metas.faixa(m) };
+  });
   protected readonly detalhesAbertos = signal(false);
 
   protected readonly formulario = this.fb.group({
@@ -85,6 +82,8 @@ export class Formulario {
     } else {
       const relogio = setInterval(() => this.acertarHora(), 10_000);
       inject(DestroyRef).onDestroy(() => clearInterval(relogio));
+      // Sem as metas, a medição ainda pode ser salva. Só não aparece a faixa.
+      this.metas.carregar().catch(() => {});
     }
   }
 
@@ -130,7 +129,7 @@ export class Formulario {
         return;
       }
       this.limpar();
-      this.salva.set({ texto: textoValor(salva), faixa: classificar(salva) });
+      this.salva.set(salva);
     });
   }
 

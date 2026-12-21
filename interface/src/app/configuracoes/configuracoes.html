@@ -1,0 +1,79 @@
+<h1>Configurações</h1>
+
+<section>
+  <h2>Minhas metas</h2>
+  <p class="ajuda">
+    Ajuste conforme a orientação do seu médico. A mudança vale também para as medições já
+    registradas.
+  </p>
+
+  @if (pronto()) {
+    <form [formGroup]="formulario" (ngSubmit)="salvar()" novalidate>
+      <div>
+        <label for="limite-baixo">Baixo: menor que (mg/dL)</label>
+        <input
+          id="limite-baixo"
+          inputmode="numeric"
+          autocomplete="off"
+          maxlength="3"
+          formControlName="limiteBaixo"
+        />
+      </div>
+      <fieldset>
+        <legend>Meta em jejum e antes da refeição (mg/dL)</legend>
+        <div class="dupla">
+          <div>
+            <label for="pre-min">De</label>
+            <input
+              id="pre-min"
+              inputmode="numeric"
+              autocomplete="off"
+              maxlength="3"
+              formControlName="preMin"
+            />
+          </div>
+          <div>
+            <label for="pre-max">Até</label>
+            <input
+              id="pre-max"
+              inputmode="numeric"
+              autocomplete="off"
+              maxlength="3"
+              formControlName="preMax"
+            />
+          </div>
+        </div>
+      </fieldset>
+      <div>
+        <label for="pos-max">Meta depois da refeição: menor que (mg/dL)</label>
+        <input
+          id="pos-max"
+          inputmode="numeric"
+          autocomplete="off"
+          maxlength="3"
+          formControlName="posMax"
+        />
+      </div>
+
+      <p class="erro" role="alert">{{ erro() }}</p>
+      @if (salvas()) {
+        <p role="status">Metas salvas.</p>
+      }
+      <button type="submit" [disabled]="ocupado()">
+        {{ ocupado() ? 'Salvando...' : 'Salvar metas' }}
+      </button>
+    </form>
+  } @else if (ocupado()) {
+    <p>Carregando...</p>
+  } @else {
+    <p class="erro" role="alert">{{ erro() }}</p>
+    <button type="button" class="secundario" (click)="carregar()">Tentar de novo</button>
+  }
+</section>
+
+@if (usuario()?.papel === 'ADMIN') {
+  <section>
+    <h2>Administração</h2>
+    <p><a routerLink="/administracao">Convidar pessoas e gerenciar contas</a></p>
+  </section>
+}

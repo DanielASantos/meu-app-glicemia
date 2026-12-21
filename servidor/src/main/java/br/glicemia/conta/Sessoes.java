@@ -1,13 +1,7 @@
 package br.glicemia.conta;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Base64;
-import java.util.HexFormat;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -29,8 +23,6 @@ public class Sessoes {
     public record NovaSessao(String token, UsuarioLogado usuario) {
     }
 
-    private final SecureRandom aleatorio = new SecureRandom();
-
     @ConfigProperty(name = "app.sessao.duracao")
     Duration duracao;
 
@@ -42,39 +34,32 @@ public class Sessoes {
             return Optional.empty();
         }
         Sessao.delete("expiraEm < ?1", Instant.now());
+        return Optional.of(abrir(usuario));
+    }
 
-        byte[] bytes = new byte[32];
-        aleatorio.nextBytes(bytes);
-        String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-
+    /** Para quem já provou ser o usuário, com a senha ou com um link de acesso. */
+    @Transactional
+    NovaSessao abrir(Usuario usuario) {
+        String token = Tokens.gerar();
         Sessao sessao = new Sessao();
-        sessao.tokenHash = hash(token);
+        sessao.tokenHash = Tokens.hash(token);
         sessao.usuario = usuario;
         sessao.expiraEm = Instant.now().plus(duracao);
         sessao.persist();
-        return Optional.of(new NovaSessao(token, UsuarioLogado.de(usuario)));
+        return new NovaSessao(token, UsuarioLogado.de(usuario));
     }
 
     @Transactional
     @ActivateRequestContext
     public Optional<UsuarioLogado> buscar(String token) {
         return Sessao.<Sessao>find("from Sessao s join fetch s.usuario u "
-                + "where s.tokenHash = ?1 and s.expiraEm > ?2 and u.ativo", hash(token), Instant.now())
+                + "where s.tokenHash = ?1 and s.expiraEm > ?2 and u.ativo", Tokens.hash(token), Instant.now())
                 .firstResultOptional()
                 .map(s -> UsuarioLogado.de(s.usuario));
     }
 
     @Transactional
     public void sair(String token) {
-        Sessao.deleteById(hash(token));
-    }
-
-    private static String hash(String token) {
-        try {
-            byte[] resumo = MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8));
-            return HexFormat.of().formatHex(resumo);
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException(e);
-        }
+        Sessao.deleteById(Tokens.hash(token));
     }
 }

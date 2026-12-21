@@ -1,0 +1,52 @@
+h2 {
+  margin: 2rem 0 0.5rem;
+  font-size: 1.25rem;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--divisoria);
+}
+
+.conta {
+  display: grid;
+  margin: 0 0 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.linha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.caixa {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 2px solid var(--principal);
+  border-radius: 0.5rem;
+}
+
+.caixa p {
+  margin: 0 0 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.caixa input {
+  margin-bottom: 0.75rem;
+}
+
+.caixa label {
+  display: block;
+  margin-bottom: 0.375rem;
+}
+
+.caixa [role='status'] {
+  margin-left: 0.75rem;
+}

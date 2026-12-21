@@ -1,14 +1,21 @@
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  TestRequest,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Conta } from '../../conta/conta';
 import { Formulario } from './formulario';
 
+const METAS = { limiteBaixo: 70, preMin: 80, preMax: 130, posMax: 180 };
+
 describe('formulário de medição', () => {
   let http: HttpTestingController;
   let tela: ComponentFixture<Formulario>;
   let pagina: HTMLElement;
+  let metas: TestRequest;
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
@@ -20,6 +27,7 @@ describe('formulário de medição', () => {
     await login;
     tela = TestBed.createComponent(Formulario);
     pagina = tela.nativeElement;
+    metas = http.expectOne('/api/metas');
     await tela.whenStable();
   });
 
@@ -67,7 +75,10 @@ describe('formulário de medição', () => {
     });
     p.flush({ ...p.request.body, id: p.request.url.split('/').pop(), revisao: 1 });
     await vi.waitFor(() => expect(pagina.textContent).toContain('Medição salva: 110 mg/dL'));
-    expect(pagina.querySelector('.faixa')!.textContent).toBe('Na faixa');
+    // As metas ainda não chegaram: nenhuma faixa. Com o limite em 100, 110 é alto.
+    expect(pagina.querySelector('.faixa')).toBeNull();
+    metas.flush({ ...METAS, preMax: 100 });
+    await vi.waitFor(() => expect(pagina.querySelector('.faixa')!.textContent).toBe('Alto'));
     expect(pagina.querySelector<HTMLInputElement>('#valor')!.value).toBe('');
   });
 

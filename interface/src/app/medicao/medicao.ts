@@ -42,18 +42,18 @@ export const textoValor = (m: Pick<DadosMedicao, 'leitura' | 'valorMgDl'>) =>
 
 export interface Metas {
   limiteBaixo: number;
+  /** Só referência visual. Não muda a classificação. */
+  preMin: number;
   preMax: number;
   posMax: number;
 }
-
-export const METAS_PADRAO: Metas = { limiteBaixo: 70, preMax: 130, posMax: 180 };
 
 export type Faixa = 'Baixo' | 'Na faixa' | 'Alto';
 
 /** Regras da seção 4 do ARQUITETURA.md. Nulo quando o momento não tem meta. */
 export function classificar(
   m: Pick<DadosMedicao, 'leitura' | 'valorMgDl' | 'momento'>,
-  metas: Metas = METAS_PADRAO,
+  metas: Metas,
 ): Faixa | null {
   if (m.leitura === 'LO') return 'Baixo';
   if (m.leitura === 'HI') return 'Alto';

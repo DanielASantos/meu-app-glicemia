@@ -1,0 +1,104 @@
+<h1>Administração</h1>
+
+<button type="button" [disabled]="ocupado()" (click)="gerarConvite()">Convidar pessoa</button>
+@if (link(); as l) {
+  @if (!l.contaId) {
+    <ng-container [ngTemplateOutlet]="caixaDoLink" [ngTemplateOutletContext]="{ $implicit: l }" />
+  }
+}
+
+@if (erro()) {
+  <p class="erro" role="alert">{{ erro() }}</p>
+}
+
+<h2>Contas</h2>
+<ul>
+  @for (c of contas(); track c.id) {
+    <li>
+      <p class="conta">
+        <strong>{{ c.nome }}</strong>
+        <span>{{ c.email }}</span>
+        @if (c.papel === 'ADMIN') {
+          <span class="ajuda">Administrador</span>
+        }
+        @if (!c.ativo) {
+          <span class="ajuda">Conta desativada</span>
+        }
+      </p>
+      @if (confirmando() === c.id) {
+        <div class="caixa" role="alert">
+          <p>
+            Desativar a conta de {{ c.nome }}? A pessoa perde o acesso, mas os dados ficam
+            guardados.
+          </p>
+          <div class="linha">
+            <button type="button" [disabled]="ocupado()" (click)="mudarSituacao(c, false)">
+              Sim, desativar
+            </button>
+            <button type="button" class="secundario" (click)="confirmando.set(null)">
+              Cancelar
+            </button>
+          </div>
+        </div>
+      } @else {
+        <div class="linha">
+          @if (c.ativo) {
+            <button
+              type="button"
+              class="secundario"
+              [attr.aria-label]="'Link de nova senha para ' + c.nome"
+              [disabled]="ocupado()"
+              (click)="gerarNovaSenha(c)"
+            >
+              Link de nova senha
+            </button>
+            @if (c.id !== usuario()?.id) {
+              <button
+                type="button"
+                class="secundario"
+                [attr.aria-label]="'Desativar a conta de ' + c.nome"
+                (click)="confirmando.set(c.id)"
+              >
+                Desativar
+              </button>
+            }
+          } @else {
+            <button
+              type="button"
+              class="secundario"
+              [attr.aria-label]="'Reativar a conta de ' + c.nome"
+              [disabled]="ocupado()"
+              (click)="mudarSituacao(c, true)"
+            >
+              Reativar
+            </button>
+          }
+        </div>
+      }
+      @if (link(); as l) {
+        @if (l.contaId === c.id) {
+          <ng-container
+            [ngTemplateOutlet]="caixaDoLink"
+            [ngTemplateOutletContext]="{ $implicit: l }"
+          />
+        }
+      }
+    </li>
+  } @empty {
+    @if (ocupado()) {
+      <li>Carregando...</li>
+    } @else {
+      <li><button type="button" class="secundario" (click)="carregar()">Tentar de novo</button></li>
+    }
+  }
+</ul>
+
+<ng-template #caixaDoLink let-l>
+  <div class="caixa">
+    <label for="link">{{ l.titulo }}</label>
+    <input #campo id="link" readonly [value]="l.endereco" (focus)="campo.select()" />
+    <p>Envie só para essa pessoa. Vale uma vez, até {{ l.validade }}.</p>
+    <button type="button" (click)="copiar(campo)">Copiar link</button>
+    <span role="status">{{ copiado() }}</span>
+  </div>
+</ng-template>

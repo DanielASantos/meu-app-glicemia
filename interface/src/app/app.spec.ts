@@ -51,6 +51,7 @@ describe('login', () => {
   it('mostra o início quando há sessão', async () => {
     const pagina = await abrir(200);
     expect(pagina.textContent).toContain('Nova medição');
+    http.expectOne('/api/metas');
   });
 
   it('pede login sem sessão e entra', async () => {
@@ -60,6 +61,7 @@ describe('login', () => {
     expect(pedido.request.headers.get('X-Glicemia')).toBe('1');
     pedido.flush(ANA);
     await vi.waitFor(() => expect(pagina.textContent).toContain('Nova medição'));
+    http.expectOne('/api/metas');
   });
 
   it('explica credenciais incorretas', async () => {

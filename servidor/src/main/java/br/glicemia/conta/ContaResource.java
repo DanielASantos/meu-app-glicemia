@@ -31,6 +31,8 @@ public class ContaResource {
     @Inject
     Sessoes sessoes;
     @Inject
+    Links links;
+    @Inject
     LimiteDeTentativas limite;
     @Inject
     SecurityIdentity identidade;
@@ -51,7 +53,13 @@ public class ContaResource {
             return Response.status(401).build();
         }
         limite.zerar(credenciais.email());
-        return Response.ok(nova.usuario()).cookie(cookie(nova.token(), (int) duracao.toSeconds())).build();
+        return comCookie(nova);
+    }
+
+    @POST
+    @Path("links/usar")
+    public Response usarLink(@NotNull @Valid Links.Uso uso) {
+        return comCookie(links.usar(uso));
     }
 
     @DELETE
@@ -68,6 +76,10 @@ public class ContaResource {
     @Authenticated
     public UsuarioLogado eu() {
         return identidade.getAttribute(AutenticacaoPorCookie.USUARIO);
+    }
+
+    private Response comCookie(NovaSessao nova) {
+        return Response.ok(nova.usuario()).cookie(cookie(nova.token(), (int) duracao.toSeconds())).build();
     }
 
     private NewCookie cookie(String valor, int segundos) {

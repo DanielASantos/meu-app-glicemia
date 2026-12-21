@@ -1,6 +1,6 @@
 # Arquitetura: app de acompanhamento de glicemia
 
-Última atualização: 18/12/2026
+Última atualização: 21/12/2026
 
 Este documento descreve como construir o que está definido em [PROJETO.md](PROJETO.md). As escolhas técnicas abaixo são propostas, exceto as já decididas lá.
 
@@ -84,7 +84,7 @@ Valores entre `limite_baixo` e `pre_min` (70 a 79, no padrão) contam como **Na 
 3. **Nova medição** (tela inicial): valor com teclado numérico, momento em botões, data e hora já preenchidas. Os opcionais ficam recolhidos em "Adicionar detalhes"
 4. **Histórico:** lista por dia, com edição, exclusão e sinal de pendente de envio
 5. **Análise:** gráfico e resumo de 7, 14, 30 ou 90 dias
-6. **Configurações:** metas pessoais e sair
+6. **Configurações:** metas pessoais e, para o administrador, acesso à Administração. "Sair" fica no topo de todas as telas
 7. **Administração:** gerar links e desativar contas
 
 No celular, o menu fica embaixo. Em telas maiores, fica na lateral.
@@ -122,7 +122,9 @@ No celular, o menu fica embaixo. Em telas maiores, fica na lateral.
 - Sessão de 30 dias em cookie `HttpOnly`, `Secure` e `SameSite=Strict`. Contra CSRF, pedidos que alteram dados exigem o cabeçalho `X-Glicemia`.
 - Toda consulta é filtrada pelo usuário logado, com testes que tentam acessar dados de outra conta.
 - O administrador gerencia contas, mas **não vê medições de ninguém pelo app**. Quem administra o banco de dados tem acesso técnico a elas.
-- Links de uso único e com validade: 7 dias para convite, 1 hora para nova senha.
+- Links de uso único e com validade: 7 dias para convite, 1 hora para nova senha. O token vai depois do `#` no endereço, para não aparecer em logs de acesso.
+- Um novo link de nova senha cancela o anterior. Trocar a senha ou desativar a conta encerra as sessões abertas.
+- Convites criam apenas contas comuns. O administrador não pode desativar a própria conta.
 - Limite de 10 tentativas de login por e-mail a cada 15 minutos.
 - Logs sem valores de saúde, senhas ou tokens.
 - O primeiro administrador é criado por variáveis de ambiente na primeira execução.
@@ -135,7 +137,7 @@ No celular, o menu fica embaixo. Em telas maiores, fica na lateral.
 |---|---|---|
 | 1. Base (concluída em 18/12/2026) | Quarkus, Angular e PostgreSQL rodando no computador, login do administrador | O administrador entra e sai |
 | 2. Registro (concluída em 18/12/2026) | Criar, editar, excluir e listar por dia, com cores e confirmação. Ainda online | O fluxo principal funciona no celular e no computador |
-| 3. Contas | Convites, nova senha e metas pessoais | Duas contas funcionam sem uma ver os dados da outra |
+| 3. Contas (concluída em 21/12/2026) | Convites, nova senha e metas pessoais | Duas contas funcionam sem uma ver os dados da outra |
 | 4. Offline | Instalação, IndexedDB e sincronização | Registros feitos em modo avião chegam ao servidor sem perda nem duplicata |
 | 5. Análise | Gráfico e resumo | Os números conferem com um conjunto de dados conhecido |
 | 6. Publicação | Angular entregue pelo Quarkus, provedor gratuito, HTTPS e backup | O app funciona pela internet e um backup foi restaurado com sucesso |

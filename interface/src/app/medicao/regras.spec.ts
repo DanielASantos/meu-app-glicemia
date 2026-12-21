@@ -1,9 +1,11 @@
 import { nomeDoDia, paraInstante, paraLocal } from './datas';
-import { Momento, classificar, incomum } from './medicao';
+import { Metas, Momento, classificar, incomum } from './medicao';
+
+const METAS: Metas = { limiteBaixo: 70, preMin: 80, preMax: 130, posMax: 180 };
 
 describe('classificação', () => {
   const faixa = (valorMgDl: number, momento: Momento) =>
-    classificar({ valorMgDl, momento, leitura: 'NORMAL' });
+    classificar({ valorMgDl, momento, leitura: 'NORMAL' }, METAS);
 
   it.each([
     [69, 'JEJUM', 'Baixo'],
@@ -20,9 +22,17 @@ describe('classificação', () => {
     expect(faixa(valor, momento)).toBe(esperado);
   });
 
+  it('usa as metas da pessoa', () => {
+    const metas = { limiteBaixo: 75, preMin: 85, preMax: 120, posMax: 160 };
+    const faixas = (momento: Momento, valores: number[]) =>
+      valores.map((valorMgDl) => classificar({ valorMgDl, momento, leitura: 'NORMAL' }, metas));
+    expect(faixas('JEJUM', [74, 75, 120, 121])).toEqual(['Baixo', 'Na faixa', 'Na faixa', 'Alto']);
+    expect(faixas('DEPOIS_REFEICAO', [159, 160])).toEqual(['Na faixa', 'Alto']);
+  });
+
   it('trata LO e HI em qualquer momento', () => {
-    expect(classificar({ valorMgDl: null, momento: 'OUTRO', leitura: 'LO' })).toBe('Baixo');
-    expect(classificar({ valorMgDl: null, momento: 'OUTRO', leitura: 'HI' })).toBe('Alto');
+    expect(classificar({ valorMgDl: null, momento: 'OUTRO', leitura: 'LO' }, METAS)).toBe('Baixo');
+    expect(classificar({ valorMgDl: null, momento: 'OUTRO', leitura: 'HI' }, METAS)).toBe('Alto');
   });
 
   it('considera incomum abaixo de 40 ou acima de 400', () => {
