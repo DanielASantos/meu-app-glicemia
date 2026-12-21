@@ -1,6 +1,8 @@
 <header>
   <span class="nome">{{ usuario()?.nome }}</span>
-  <button type="button" class="secundario" (click)="sair()">Sair</button>
+  <button type="button" class="secundario" [disabled]="saindo()" (click)="sair()">
+    {{ saindo() ? 'Saindo...' : 'Sair' }}
+  </button>
 </header>
 <nav aria-label="Principal">
   <a
@@ -19,5 +21,41 @@
   @if (erro()) {
     <p class="erro" role="alert">{{ erro() }}</p>
   }
+  @if (perdaAoSair(); as n) {
+    <div class="aviso" role="alert">
+      <p>
+        {{ n === 1 ? '1 alteração não foi enviada' : n + ' alterações não foram enviadas' }} ao
+        servidor. Se você sair agora, {{ n === 1 ? 'ela será perdida' : 'elas serão perdidas' }}.
+      </p>
+      <div class="botoes">
+        <button type="button" [disabled]="saindo()" (click)="sair(true)">Sair e perder</button>
+        <button type="button" class="secundario" (click)="perdaAoSair.set(0)">Cancelar</button>
+      </div>
+    </div>
+  }
+  <div role="status">
+    @if (situacao() === 'semSessao') {
+      <p class="aviso">
+        Sua sessão terminou. Você pode continuar registrando, mas
+        <a routerLink="/entrar">entre de novo</a> para enviar as medições.
+      </p>
+    } @else if (situacao() === 'semConexao') {
+      <p class="aviso">
+        Sem conexão com o servidor.
+        @if (pendentes(); as n) {
+          {{ n === 1 ? '1 alteração guardada' : n + ' alterações guardadas' }} neste aparelho, para
+          enviar depois.
+        } @else {
+          Você pode registrar normalmente.
+        }
+      </p>
+    }
+    @if (recusadas(); as n) {
+      <p class="aviso">
+        O servidor recusou {{ n === 1 ? '1 medição' : n + ' medições' }}.
+        <a routerLink="/historico">Confira no histórico</a>.
+      </p>
+    }
+  </div>
   <router-outlet />
 </main>

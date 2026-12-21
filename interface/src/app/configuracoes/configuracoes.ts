@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Conta } from '../conta/conta';
+import { Instalacao } from '../local/instalacao';
 import { Metas } from '../medicao/medicao';
 import { mensagemDeErro } from '../medicao/medicoes';
 import { MinhasMetas } from '../medicao/metas';
@@ -16,6 +17,7 @@ import { MinhasMetas } from '../medicao/metas';
 export class Configuracoes {
   private readonly metas = inject(MinhasMetas);
 
+  protected readonly instalacao = inject(Instalacao);
   protected readonly usuario = inject(Conta).usuario;
   protected readonly pronto = signal(false);
   protected readonly ocupado = signal(false);

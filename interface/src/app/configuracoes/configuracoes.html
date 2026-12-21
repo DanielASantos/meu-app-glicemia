@@ -77,3 +77,18 @@
     <p><a routerLink="/administracao">Convidar pessoas e gerenciar contas</a></p>
   </section>
 }
+
+@if (!instalacao.instalado()) {
+  <section>
+    <h2>Instalar no aparelho</h2>
+    <p>Instalado, o app abre pelo ícone e guarda melhor as medições feitas sem internet.</p>
+    @if (instalacao.temBotao()) {
+      <button type="button" class="secundario" (click)="instalacao.instalar()">Instalar</button>
+    } @else {
+      <p class="ajuda">
+        No iPhone, abra no Safari, toque em Compartilhar e em "Adicionar à Tela de Início". Nos
+        outros aparelhos, procure "Instalar" no menu do navegador.
+      </p>
+    }
+  </section>
+}

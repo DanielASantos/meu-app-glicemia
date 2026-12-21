@@ -1,10 +1,5 @@
 <h1>Histórico</h1>
 
-@if (erro()) {
-  <p class="erro" role="alert">{{ erro() }}</p>
-  <button type="button" class="secundario" (click)="carregar()">Tentar de novo</button>
-}
-
 @for (grupo of dias().slice(0, limite()); track grupo.dia) {
   <section>
     <h2>{{ grupo.nome }}</h2>
@@ -16,6 +11,9 @@
             <span class="centro">
               <strong>{{ m.valor }}</strong>
               <span class="momento">{{ m.momento }}</span>
+              @if (m.envio) {
+                <span class="envio">{{ m.envio }}</span>
+              }
               @if (m.detalhes) {
                 <span class="detalhes">{{ m.detalhes }}</span>
               }
@@ -31,7 +29,7 @@
 } @empty {
   @if (carregando()) {
     <p>Carregando...</p>
-  } @else if (!erro()) {
+  } @else {
     <p>Nenhuma medição ainda. <a routerLink="/">Registrar a primeira</a></p>
   }
 }

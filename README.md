@@ -36,6 +36,8 @@ Abra http://localhost:4200.
 
 O e-mail e a senha do administrador estão em `servidor/.env`. Se o arquivo não existir, copie `.env.example` e edite. Esses valores só são usados para criar o primeiro administrador: mudá-los depois não altera a conta existente.
 
+O registro offline funciona também assim, com a página já aberta. Abrir o app sem internet e instalá-lo exigem a versão de produção (`npx ng build`) servida por HTTPS ou em `localhost`.
+
 ## Testes
 
 ```powershell

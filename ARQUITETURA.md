@@ -99,8 +99,12 @@ No celular, o menu fica embaixo. Em telas maiores, fica na lateral.
 6. O servidor incrementa `revisao_atual` na mesma transação da gravação, para nenhum aparelho perder alterações.
 
 **Cuidados**
-- Sessão expirada não apaga registros pendentes. O envio continua após um novo login da mesma conta.
-- Sair da conta apaga os dados locais. Se houver pendências, o app tenta enviar e avisa antes de apagar.
+- Sessão expirada não apaga registros pendentes nem impede de registrar: o app mostra um aviso. O envio continua após um novo login da mesma conta.
+- O aparelho informa a conta dona dos dados no cabeçalho `X-Conta`. Se a sessão for de outra pessoa, o servidor recusa com 409, para uma medição nunca ir para a conta errada.
+- Entrar com outra conta apaga os dados da anterior, exceto o que falta enviar, que fica guardado sem aparecer.
+- Uma medição recusada pelo servidor não segura as outras. Ela fica sinalizada no histórico, para correção.
+- Sair da conta exige conexão e apaga os dados locais. Se houver pendências, o app tenta enviar e avisa antes de apagar.
+- As metas podem ser consultadas offline, mas só alteradas com conexão.
 - O navegador pode limpar dados locais em alguns casos. O app pede armazenamento persistente e recomenda a instalação.
 
 ## 7. API
@@ -138,7 +142,7 @@ No celular, o menu fica embaixo. Em telas maiores, fica na lateral.
 | 1. Base (concluída em 18/12/2026) | Quarkus, Angular e PostgreSQL rodando no computador, login do administrador | O administrador entra e sai |
 | 2. Registro (concluída em 18/12/2026) | Criar, editar, excluir e listar por dia, com cores e confirmação. Ainda online | O fluxo principal funciona no celular e no computador |
 | 3. Contas (concluída em 21/12/2026) | Convites, nova senha e metas pessoais | Duas contas funcionam sem uma ver os dados da outra |
-| 4. Offline | Instalação, IndexedDB e sincronização | Registros feitos em modo avião chegam ao servidor sem perda nem duplicata |
+| 4. Offline (concluída em 21/12/2026) | Instalação, IndexedDB e sincronização | Registros feitos em modo avião chegam ao servidor sem perda nem duplicata |
 | 5. Análise | Gráfico e resumo | Os números conferem com um conjunto de dados conhecido |
 | 6. Publicação | Angular entregue pelo Quarkus, provedor gratuito, HTTPS e backup | O app funciona pela internet e um backup foi restaurado com sucesso |
 

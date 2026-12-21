@@ -22,7 +22,10 @@ describe('login', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    http.match((p) => /^\/api\/(medicoes|metas)/.test(p.url)); // sincronização, testada à parte
+    http.verify();
+  });
 
   async function abrir(status: number): Promise<HTMLElement> {
     const tela = await RouterTestingHarness.create();
@@ -51,7 +54,6 @@ describe('login', () => {
   it('mostra o início quando há sessão', async () => {
     const pagina = await abrir(200);
     expect(pagina.textContent).toContain('Nova medição');
-    http.expectOne('/api/metas');
   });
 
   it('pede login sem sessão e entra', async () => {
@@ -61,7 +63,6 @@ describe('login', () => {
     expect(pedido.request.headers.get('X-Glicemia')).toBe('1');
     pedido.flush(ANA);
     await vi.waitFor(() => expect(pagina.textContent).toContain('Nova medição'));
-    http.expectOne('/api/metas');
   });
 
   it('explica credenciais incorretas', async () => {

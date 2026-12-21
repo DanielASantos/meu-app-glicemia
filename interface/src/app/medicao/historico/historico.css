@@ -35,6 +35,11 @@ li a:hover strong {
   display: grid;
 }
 
+.envio {
+  font-size: 0.875rem;
+  font-style: italic;
+}
+
 .momento,
 .detalhes {
   color: var(--texto-secundario);

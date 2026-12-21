@@ -1,8 +1,10 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { fusoAtual, nomeDoDia, paraLocal } from '../datas';
-import { Faixa, Medicao, nomeMomento, textoValor } from '../medicao';
-import { Medicoes, mensagemDeErro } from '../medicoes';
+import { Faixa, nomeMomento, textoValor } from '../medicao';
+import { MedicaoLocal } from '../../local/banco';
+import { Sincronizacao } from '../../local/sincronizacao';
+import { Medicoes } from '../medicoes';
 import { MinhasMetas } from '../metas';
 
 const DIAS_POR_VEZ = 14;
@@ -16,9 +18,11 @@ const DIAS_POR_VEZ = 14;
 export class Historico {
   private readonly medicoes = inject(Medicoes);
   private readonly metas = inject(MinhasMetas);
+  private readonly sincronizacao = inject(Sincronizacao);
 
-  protected readonly carregando = signal(true);
-  protected readonly erro = signal('');
+  protected readonly carregando = computed(
+    () => !this.medicoes.prontas() || this.sincronizacao.ocupada(),
+  );
   protected readonly limite = signal(DIAS_POR_VEZ);
 
   protected readonly dias = computed(() => {
@@ -35,19 +39,7 @@ export class Historico {
   });
 
   constructor() {
-    void this.carregar();
-  }
-
-  protected async carregar(): Promise<void> {
-    this.carregando.set(true);
-    this.erro.set('');
-    try {
-      await Promise.all([this.medicoes.atualizar(), this.metas.carregar()]);
-    } catch (erro) {
-      this.erro.set(mensagemDeErro(erro));
-    } finally {
-      this.carregando.set(false);
-    }
+    void this.sincronizacao.agora();
   }
 
   protected mostrarMais(): void {
@@ -55,7 +47,7 @@ export class Historico {
   }
 }
 
-function linha(m: Medicao, hora: string, faixa: Faixa | null) {
+function linha(m: MedicaoLocal, hora: string, faixa: Faixa | null) {
   const numero = (n: number) => n.toLocaleString('pt-BR');
   const detalhes = [
     m.insulinaBasal !== null && `Basal ${numero(m.insulinaBasal)} U`,
@@ -71,6 +63,7 @@ function linha(m: Medicao, hora: string, faixa: Faixa | null) {
     valor: textoValor(m),
     momento: nomeMomento(m.momento),
     faixa,
+    envio: m.recusada ? 'Recusada. Toque para corrigir' : m.pendente ? 'Ainda não enviada' : '',
     detalhes: detalhes.join(' · '),
   };
 }

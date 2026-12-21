@@ -29,7 +29,10 @@ describe('contas', () => {
     pagina = tela.fixture.nativeElement;
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    http.match((p) => /^\/api\/(medicoes|metas)/.test(p.url)); // sincronização, testada à parte
+    http.verify();
+  });
 
   async function entrarComo(usuario: object) {
     const login = TestBed.inject(Conta).entrar('x', 'x');
@@ -74,7 +77,6 @@ describe('contas', () => {
     pedido.flush(ANA);
     await mostra('Nova medição');
     expect(TestBed.inject(Router).url).toBe('/');
-    http.expectOne('/api/metas');
   });
 
   it('na nova senha pede só a senha e explica link vencido', async () => {
@@ -96,7 +98,7 @@ describe('contas', () => {
   it('confere e salva as metas', async () => {
     await entrarComo(ANA);
     await tela.navigateByUrl('/configuracoes');
-    http.expectOne('/api/metas').flush(METAS);
+    http.match('/api/metas').forEach((p) => p.flush(METAS));
     await vi.waitFor(() => expect(pagina.querySelector('#pre-max')).not.toBeNull());
     expect(pagina.textContent).not.toContain('Administração');
     await digitar('pre-max', '80');
@@ -114,7 +116,6 @@ describe('contas', () => {
     await entrarComo(ANA);
     await tela.navigateByUrl('/administracao');
     expect(TestBed.inject(Router).url).toBe('/');
-    http.expectOne('/api/metas');
   });
 
   it('gera convite e desativa somente após confirmar', async () => {

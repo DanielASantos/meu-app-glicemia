@@ -1,12 +1,9 @@
 import { provideHttpClient } from '@angular/common/http';
-import {
-  HttpTestingController,
-  TestRequest,
-  provideHttpClientTesting,
-} from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Conta } from '../../conta/conta';
+import { banco } from '../../local/banco';
 import { Formulario } from './formulario';
 
 const METAS = { limiteBaixo: 70, preMin: 80, preMax: 130, posMax: 180 };
@@ -15,7 +12,6 @@ describe('formulário de medição', () => {
   let http: HttpTestingController;
   let tela: ComponentFixture<Formulario>;
   let pagina: HTMLElement;
-  let metas: TestRequest;
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
@@ -27,11 +23,8 @@ describe('formulário de medição', () => {
     await login;
     tela = TestBed.createComponent(Formulario);
     pagina = tela.nativeElement;
-    metas = http.expectOne('/api/metas');
     await tela.whenStable();
   });
-
-  afterEach(() => http.verify());
 
   async function digitar(id: string, texto: string) {
     const campo = pagina.querySelector<HTMLInputElement>('#' + id)!;
@@ -50,7 +43,7 @@ describe('formulário de medição', () => {
     await tela.whenStable();
   }
 
-  const pedido = () => http.expectOne((p) => p.url.startsWith('/api/medicoes/'));
+  const guardadas = () => banco.medicoes.toArray();
 
   it('exige valor e momento', async () => {
     await clicar('Salvar');
@@ -58,28 +51,23 @@ describe('formulário de medição', () => {
     await digitar('valor', '110');
     await clicar('Salvar');
     expect(pagina.textContent).toContain('Escolha o momento');
+    expect(await guardadas()).toEqual([]);
   });
 
-  it('salva, mostra a faixa e limpa os campos', async () => {
+  it('salva no aparelho sem esperar o servidor, mostra a faixa e limpa os campos', async () => {
     await digitar('valor', '110');
     await digitar('insulina-basal', '10,5');
     await escolherJejum();
     await clicar('Salvar');
-    const p = pedido();
-    expect(p.request.body).toMatchObject({
-      valorMgDl: 110,
-      momento: 'JEJUM',
-      insulinaBasal: 10.5,
-      remedios: [],
-      excluido: false,
-    });
-    p.flush({ ...p.request.body, id: p.request.url.split('/').pop(), revisao: 1 });
     await vi.waitFor(() => expect(pagina.textContent).toContain('Medição salva: 110 mg/dL'));
+    expect(await guardadas()).toMatchObject([
+      { valorMgDl: 110, momento: 'JEJUM', insulinaBasal: 10.5, dono: 'ana', pendente: 1 },
+    ]);
+    expect(pagina.querySelector<HTMLInputElement>('#valor')!.value).toBe('');
     // As metas ainda não chegaram: nenhuma faixa. Com o limite em 100, 110 é alto.
     expect(pagina.querySelector('.faixa')).toBeNull();
-    metas.flush({ ...METAS, preMax: 100 });
-    await vi.waitFor(() => expect(pagina.querySelector('.faixa')!.textContent).toBe('Alto'));
-    expect(pagina.querySelector<HTMLInputElement>('#valor')!.value).toBe('');
+    await banco.recebido.put({ dono: 'ana', ate: 0, metas: { ...METAS, preMax: 100 } });
+    await vi.waitFor(() => expect(pagina.querySelector('.faixa')?.textContent).toBe('Alto'));
   });
 
   it('pede confirmação de valor incomum e a descarta se o valor mudar', async () => {
@@ -91,20 +79,7 @@ describe('formulário de medição', () => {
     expect(pagina.textContent).not.toContain('é um valor incomum');
     await clicar('Salvar');
     await clicar('Sim, salvar');
-    expect(pedido().request.body.valorMgDl).toBe(36);
-  });
-
-  it('repete com o mesmo id depois de uma falha, sem perder o que foi digitado', async () => {
-    await digitar('valor', '110');
-    await escolherJejum();
-    await clicar('Salvar');
-    const primeiro = pedido();
-    primeiro.error(new ProgressEvent('error'));
-    await vi.waitFor(() => expect(pagina.textContent).toContain('Verifique a conexão'));
-    await tela.whenStable();
-    expect(pagina.querySelector<HTMLInputElement>('#valor')!.value).toBe('110');
-    await clicar('Salvar');
-    expect(pedido().request.url).toBe(primeiro.request.url);
+    await vi.waitFor(async () => expect(await guardadas()).toMatchObject([{ valorMgDl: 36 }]));
   });
 
   it('registra LO sem valor', async () => {
@@ -112,6 +87,8 @@ describe('formulário de medição', () => {
     await clicar('LO');
     await escolherJejum();
     await clicar('Salvar');
-    expect(pedido().request.body).toMatchObject({ leitura: 'LO', valorMgDl: null });
+    await vi.waitFor(async () =>
+      expect(await guardadas()).toMatchObject([{ leitura: 'LO', valorMgDl: null }]),
+    );
   });
 });

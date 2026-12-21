@@ -4,7 +4,9 @@ import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { fusoAtual, paraInstante, paraLocal } from '../datas';
 import { DadosMedicao, Leitura, MOMENTOS, Medicao, Momento, incomum, textoValor } from '../medicao';
-import { Medicoes, mensagemDeErro } from '../medicoes';
+import { MedicaoLocal } from '../../local/banco';
+import { Sincronizacao } from '../../local/sincronizacao';
+import { Medicoes } from '../medicoes';
 import { MinhasMetas } from '../metas';
 
 const MAXIMO_REMEDIOS = 20;
@@ -29,13 +31,14 @@ class Invalido extends Error {
 export class Formulario {
   private readonly medicoes = inject(Medicoes);
   private readonly metas = inject(MinhasMetas);
+  private readonly sincronizacao = inject(Sincronizacao);
   private readonly router = inject(Router);
   private readonly fb = inject(NonNullableFormBuilder);
 
   private readonly idEditado = inject(ActivatedRoute).snapshot.paramMap.get('id');
   /** Mantido entre tentativas, para uma repetição não criar duas medições. */
   private idNovo = crypto.randomUUID() as string;
-  private original: Medicao | null = null;
+  private original: MedicaoLocal | null = null;
 
   protected readonly editando = this.idEditado !== null;
   protected readonly momentos = MOMENTOS;
@@ -82,8 +85,6 @@ export class Formulario {
     } else {
       const relogio = setInterval(() => this.acertarHora(), 10_000);
       inject(DestroyRef).onDestroy(() => clearInterval(relogio));
-      // Sem as metas, a medição ainda pode ser salva. Só não aparece a faixa.
-      this.metas.carregar().catch(() => {});
     }
   }
 
@@ -135,17 +136,20 @@ export class Formulario {
 
   protected async excluir(): Promise<void> {
     await this.enviar(async () => {
-      await this.medicoes.salvar(this.original!.id, this.original!, true);
+      await this.medicoes.excluir(this.original!);
       await this.router.navigateByUrl('/historico');
     });
   }
 
   protected async carregar(): Promise<void> {
     await this.enviar(async () => {
-      await this.medicoes.atualizar();
-      const m = this.medicoes.lista().find((m) => m.id === this.idEditado);
+      const m = await this.medicoes.buscar(this.idEditado!);
       if (!m) {
-        this.erro.set('Medição não encontrada. Ela pode ter sido excluída.');
+        this.erro.set(
+          this.sincronizacao.situacao() === 'ok'
+            ? 'Medição não encontrada. Ela pode ter sido excluída.'
+            : 'Medição não encontrada neste aparelho. Verifique a conexão e tente de novo.',
+        );
         return;
       }
       this.original = m;
@@ -161,7 +165,8 @@ export class Formulario {
       await acao();
     } catch (erro) {
       this.confirmando.set(null);
-      this.erro.set(mensagemDeErro(erro));
+      console.error(erro);
+      this.erro.set('Não foi possível usar os dados deste aparelho. Tente de novo.');
     } finally {
       this.ocupado.set(false);
     }

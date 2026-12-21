@@ -28,6 +28,24 @@ main {
   padding: 0.75rem 1.25rem 2rem;
 }
 
+.aviso {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--borda);
+  border-radius: 0.5rem;
+  background: var(--campo);
+}
+
+.aviso p {
+  margin: 0 0 0.75rem;
+}
+
+.botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 nav {
   grid-row: 3;
   position: sticky;

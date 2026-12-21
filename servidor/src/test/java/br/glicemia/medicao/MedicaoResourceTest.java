@@ -136,6 +136,19 @@ class MedicaoResourceTest {
     }
 
     @Test
+    void recusaDadosGuardadosPorOutraConta() {
+        String idDaAna = given().cookie("sessao", ana).get("/api/eu").path("id");
+        for (var caso : Map.of(ana, 200, bia, 409, "vencida", 401).entrySet()) {
+            var pedido = given().header("X-Glicemia", "1").header("X-Conta", idDaAna)
+                    .cookie("sessao", caso.getKey()).contentType("application/json");
+            pedido.body(corpo(100, BASE)).put("/api/medicoes/" + id).then().statusCode(caso.getValue());
+            given().header("X-Conta", idDaAna).cookie("sessao", caso.getKey()).get("/api/medicoes")
+                    .then().statusCode(caso.getValue());
+        }
+        listar(bia, 0).body("", empty());
+    }
+
+    @Test
     void exigeLogin() {
         given().get("/api/medicoes").then().statusCode(401);
         given().header("X-Glicemia", "1").contentType("application/json").body(corpo(100, BASE))
