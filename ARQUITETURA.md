@@ -75,6 +75,10 @@ Valores entre `limite_baixo` e `pre_min` (70 a 79, no padrão) contam como **Na 
 
 **Resumo:** LO e HI não entram na média, no menor nem no maior valor, por não terem número, mas entram no percentual na faixa. "Ao deitar" e "outro" entram na média, mas não no percentual. A tela mostra quantas medições cada número considera.
 
+**Período:** os últimos 7, 14, 30 ou 90 dias, contando hoje. Cada medição conta no dia em que foi feita, no fuso em que foi feita, como no histórico. A média é arredondada para mg/dL inteiro. O percentual é arredondado, mas só mostra 0% ou 100% quando é exato. As medições ainda não enviadas já entram.
+
+**Gráfico:** a faixa de `pre_min` a `pre_max` fica ao fundo, com linhas tracejadas em `limite_baixo` e `pos_max`. Além da cor, a forma do ponto indica a faixa: triângulo para baixo, círculo, triângulo para cima e círculo vazado sem meta. LO e HI ficam nas bordas da escala. Os mesmos valores aparecem numa lista abaixo do gráfico.
+
 **Digitação:** aceitar de 10 a 999 mg/dL e pedir confirmação abaixo de 40 ou acima de 400. A confirmação pergunta só se o número está correto, sem orientação de saúde.
 
 ## 5. Telas
@@ -143,7 +147,7 @@ No celular, o menu fica embaixo. Em telas maiores, fica na lateral.
 | 2. Registro (concluída em 18/12/2026) | Criar, editar, excluir e listar por dia, com cores e confirmação. Ainda online | O fluxo principal funciona no celular e no computador |
 | 3. Contas (concluída em 21/12/2026) | Convites, nova senha e metas pessoais | Duas contas funcionam sem uma ver os dados da outra |
 | 4. Offline (concluída em 21/12/2026) | Instalação, IndexedDB e sincronização | Registros feitos em modo avião chegam ao servidor sem perda nem duplicata |
-| 5. Análise | Gráfico e resumo | Os números conferem com um conjunto de dados conhecido |
+| 5. Análise (concluída em 21/12/2026) | Gráfico e resumo | Os números conferem com um conjunto de dados conhecido |
 | 6. Publicação | Angular entregue pelo Quarkus, provedor gratuito, HTTPS e backup | O app funciona pela internet e um backup foi restaurado com sucesso |
 
 Na etapa 2, o registro já usa `id` gerado no aparelho e `revisao`, para a etapa 4 não exigir mudança no banco.

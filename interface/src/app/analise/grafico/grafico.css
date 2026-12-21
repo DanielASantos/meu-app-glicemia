@@ -1,0 +1,176 @@
+:host {
+  display: block;
+  /* Cores dos pontos, conferidas para daltonismo. As formas também distinguem as faixas. */
+  --ponto-baixo: light-dark(#d6334f, #f2566f);
+  --ponto-na-faixa: light-dark(#0f9488, #14a898);
+  --ponto-alto: light-dark(#c47800, #d08614);
+  --grade: light-dark(#e3e9e9, #263133);
+}
+
+.area {
+  position: relative;
+}
+
+svg {
+  display: block;
+}
+
+.area > svg {
+  width: 100%;
+  overflow: visible;
+  touch-action: pan-y;
+}
+
+.grade {
+  stroke: var(--grade);
+  stroke-width: 1;
+}
+
+.base {
+  stroke: var(--borda);
+  stroke-width: 1;
+}
+
+.eixo {
+  fill: var(--texto-secundario);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.meta {
+  fill: var(--ponto-na-faixa);
+  fill-opacity: 0.12;
+}
+
+.limite {
+  stroke: var(--texto-secundario);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+
+.ponto circle,
+.ponto path {
+  stroke: var(--fundo);
+  stroke-width: 2;
+  fill: var(--texto-secundario);
+}
+
+.ponto:not([data-faixa]) circle {
+  fill: var(--fundo);
+  stroke: var(--texto-secundario);
+  stroke-width: 2;
+}
+
+.ponto.denso circle,
+.ponto.denso path {
+  stroke-width: 1.5;
+}
+
+.ponto[data-faixa='Baixo'] path {
+  fill: var(--ponto-baixo);
+}
+
+.ponto[data-faixa='Na faixa'] circle {
+  fill: var(--ponto-na-faixa);
+}
+
+.ponto[data-faixa='Alto'] path {
+  fill: var(--ponto-alto);
+}
+
+.ponto.escolhido circle,
+.ponto.escolhido path {
+  stroke: var(--texto);
+}
+
+.detalhe {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  box-sizing: border-box;
+  width: 13rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--borda);
+  border-radius: 0.5rem;
+  background: var(--campo);
+  font-size: 0.875rem;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - 0.75rem));
+}
+
+.detalhe.abaixo {
+  transform: translate(-50%, 0.75rem);
+}
+
+.detalhe strong {
+  font-size: 1rem;
+}
+
+.secundario {
+  color: var(--texto-secundario);
+}
+
+.anuncio {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 1rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  color: var(--texto-secundario);
+  font-size: 0.875rem;
+  list-style: none;
+}
+
+.legenda li {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.legenda svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+
+.legenda .baixo {
+  fill: var(--ponto-baixo);
+}
+
+.legenda .na-faixa {
+  fill: var(--ponto-na-faixa);
+}
+
+.legenda .alto {
+  fill: var(--ponto-alto);
+}
+
+.legenda .neutro {
+  fill: none;
+  stroke: var(--texto-secundario);
+  stroke-width: 2;
+}
+
+@media (forced-colors: active) {
+  .ponto circle,
+  .ponto path,
+  .legenda .baixo,
+  .legenda .na-faixa,
+  .legenda .alto {
+    fill: CanvasText;
+  }
+
+  .ponto:not([data-faixa]) circle {
+    fill: Canvas;
+    stroke: CanvasText;
+  }
+}

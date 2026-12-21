@@ -21,7 +21,7 @@ export class MinhasMetas {
     ),
   );
   /** Nulo enquanto as metas desta conta não chegam. */
-  private readonly atuais = computed(() => {
+  readonly atuais = computed(() => {
     const r = this.recebido();
     return r && r.dono === this.conta.usuario()?.id ? r.metas : null;
   });

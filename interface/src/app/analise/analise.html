@@ -1,0 +1,133 @@
+<h1>Análise</h1>
+
+<fieldset>
+  <legend>Período</legend>
+  <div class="opcoes">
+    @for (p of periodos; track p) {
+      <label class="opcao">
+        <input
+          type="radio"
+          name="periodo"
+          [id]="'periodo-' + p"
+          [checked]="periodo() === p"
+          (change)="periodo.set(p)"
+        />
+        {{ p }} dias
+      </label>
+    }
+  </div>
+</fieldset>
+
+@if (resumo(); as r) {
+  @if (r.pontos.length) {
+    <section aria-labelledby="titulo-resumo">
+      <h2 id="titulo-resumo">Resumo</h2>
+      <dl class="numeros">
+        <div>
+          <dt>Média</dt>
+          <dd>
+            <span class="valor"
+              >{{ r.media ?? '—' }}
+              @if (r.media !== null) {
+                <small> mg/dL</small>
+              }
+            </span>
+            <span class="base">{{ medicoesTexto(r.comNumero) }}</span>
+          </dd>
+        </div>
+        <div>
+          <dt>Na faixa</dt>
+          <dd>
+            @if (r.percentualNaFaixa !== null) {
+              <span class="valor">{{ r.percentualNaFaixa }}%</span>
+              <span class="base"
+                >{{ r.porFaixa!['Na faixa'] }} de {{ medicoesTexto(r.comMeta!) }}</span
+              >
+            } @else if (r.comMeta === 0) {
+              <span class="valor">—</span>
+              <span class="base">Nenhuma medição com meta</span>
+            } @else {
+              <span class="valor">—</span>
+              <span class="base">Aguardando as metas</span>
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>Menor</dt>
+          <dd>
+            <span class="valor"
+              >{{ r.menor ?? '—' }}
+              @if (r.menor !== null) {
+                <small> mg/dL</small>
+              }
+            </span>
+          </dd>
+        </div>
+        <div>
+          <dt>Maior</dt>
+          <dd>
+            <span class="valor"
+              >{{ r.maior ?? '—' }}
+              @if (r.maior !== null) {
+                <small> mg/dL</small>
+              }
+            </span>
+          </dd>
+        </div>
+      </dl>
+      @if (r.porFaixa && r.comMeta) {
+        <p class="faixas">
+          <span class="faixa" data-faixa="Baixo">Baixo: {{ r.porFaixa['Baixo'] }}</span>
+          <span class="faixa" data-faixa="Na faixa">Na faixa: {{ r.porFaixa['Na faixa'] }}</span>
+          <span class="faixa" data-faixa="Alto">Alto: {{ r.porFaixa['Alto'] }}</span>
+        </p>
+      }
+      <p class="ajuda">
+        LO e HI não entram na média, no menor nem no maior valor. O percentual na faixa considera só
+        jejum, antes e depois da refeição.
+      </p>
+    </section>
+
+    <section aria-labelledby="titulo-grafico">
+      <h2 id="titulo-grafico">Gráfico</h2>
+      <app-grafico [pontos]="r.pontos" [inicio]="r.inicio" [fim]="r.fim" [metas]="metas.atuais()" />
+    </section>
+
+    <details>
+      <summary>Ver as medições do período em lista</summary>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Dia</th>
+            <th scope="col">Hora</th>
+            <th scope="col">Glicemia</th>
+            <th scope="col">Momento</th>
+            <th scope="col">Faixa</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (l of linhas(); track l.id) {
+            <tr>
+              <td>{{ l.dia }}</td>
+              <td>{{ l.hora }}</td>
+              <td>{{ l.valor }}</td>
+              <td>{{ l.momento }}</td>
+              <td>
+                @if (l.faixa) {
+                  <span class="faixa" [attr.data-faixa]="l.faixa">{{ l.faixa }}</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </details>
+  } @else if (carregando()) {
+    <p>Carregando...</p>
+  } @else {
+    <p>
+      Nenhuma medição nos últimos {{ periodo() }} dias.
+      <a routerLink="/">Registrar uma medição</a>
+    </p>
+  }
+}

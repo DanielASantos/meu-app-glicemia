@@ -30,6 +30,11 @@ export const routes: Routes = [
     children: [
       { path: '', component: Formulario, title: 'Nova medição | Glicemia' },
       { path: 'historico', component: Historico, title: 'Histórico | Glicemia' },
+      {
+        path: 'analise',
+        loadComponent: () => import('./analise/analise').then((m) => m.Analise),
+        title: 'Análise | Glicemia',
+      },
       { path: 'medicoes/:id', component: Formulario, title: 'Editar medição | Glicemia' },
       { path: 'configuracoes', component: Configuracoes, title: 'Configurações | Glicemia' },
       {

@@ -40,47 +40,6 @@ button[aria-pressed='true'] {
   color: var(--sobre-principal);
 }
 
-.opcoes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.opcao {
-  position: relative;
-  display: flex;
-  align-items: center;
-  min-height: 2.75rem;
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0 0.875rem;
-  border: 1px solid var(--borda);
-  border-radius: 0.5rem;
-  background: var(--campo);
-  cursor: pointer;
-}
-
-.opcao input {
-  position: absolute;
-  inset: 0;
-  min-height: 0;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.opcao:has(:checked) {
-  border-color: var(--principal);
-  background: var(--principal);
-  color: var(--sobre-principal);
-  font-weight: 600;
-}
-
-.opcao:has(:focus-visible) {
-  outline: 3px solid var(--principal);
-  outline-offset: 2px;
-}
-
 summary {
   padding: 0.625rem 0;
   color: var(--principal);

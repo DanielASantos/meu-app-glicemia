@@ -1,0 +1,143 @@
+<div class="area" #area>
+  <svg
+    [attr.viewBox]="'0 0 ' + largura() + ' ' + altura"
+    [attr.height]="altura"
+    tabindex="0"
+    role="img"
+    aria-roledescription="gráfico"
+    aria-label="Glicemia no período. Use as setas para percorrer as medições."
+    (pointermove)="aproximar($event)"
+    (pointerdown)="aproximar($event)"
+    (pointerleave)="escolhido.set(null)"
+    (keydown)="teclar($event)"
+    (blur)="escolhido.set(null)"
+  >
+    @for (l of linhasY(); track l.valor) {
+      <line
+        class="grade"
+        [attr.x1]="margem.esquerda"
+        [attr.x2]="largura() - margem.direita"
+        [attr.y1]="l.y"
+        [attr.y2]="l.y"
+      />
+      <text
+        class="eixo"
+        [attr.x]="margem.esquerda - 6"
+        [attr.y]="l.y"
+        text-anchor="end"
+        dominant-baseline="middle"
+      >
+        {{ l.valor }}
+      </text>
+    }
+    @if (meta(); as m) {
+      <rect
+        class="meta"
+        [attr.x]="margem.esquerda"
+        [attr.y]="m.faixaTopo"
+        [attr.width]="largura() - margem.esquerda - margem.direita"
+        [attr.height]="m.faixaAltura"
+      />
+      <line
+        class="limite"
+        [attr.x1]="margem.esquerda"
+        [attr.x2]="largura() - margem.direita"
+        [attr.y1]="m.baixo"
+        [attr.y2]="m.baixo"
+      />
+      <line
+        class="limite"
+        [attr.x1]="margem.esquerda"
+        [attr.x2]="largura() - margem.direita"
+        [attr.y1]="m.alto"
+        [attr.y2]="m.alto"
+      />
+    }
+    <line
+      class="base"
+      [attr.x1]="margem.esquerda"
+      [attr.x2]="largura() - margem.direita"
+      [attr.y1]="altura - margem.base"
+      [attr.y2]="altura - margem.base"
+    />
+    @for (d of marcasX(); track d.dia) {
+      <text class="eixo" [attr.x]="d.x" [attr.y]="altura - margem.base + 18" text-anchor="middle">
+        {{ d.texto }}
+      </text>
+    }
+    @for (p of marcas(); track p.id; let i = $index) {
+      <g
+        class="ponto"
+        [class.denso]="raio() < 5"
+        [attr.data-faixa]="p.faixa"
+        [class.escolhido]="escolhido() === i"
+      >
+        @switch (p.forma) {
+          @case ('baixo') {
+            <path [attr.d]="triangulo(p.x, p.y, false)" />
+          }
+          @case ('alto') {
+            <path [attr.d]="triangulo(p.x, p.y, true)" />
+          }
+          @default {
+            <circle [attr.cx]="p.x" [attr.cy]="p.y" [attr.r]="p.faixa ? raio() : raio() - 0.5" />
+          }
+        }
+      </g>
+    }
+  </svg>
+  @if (detalhe(); as d) {
+    <div
+      class="detalhe"
+      [style.left]="'clamp(6.5rem, ' + d.x + 'px, calc(100% - 6.5rem))'"
+      [class.abaixo]="d.y < 80"
+      [style.top.px]="d.y"
+    >
+      <strong>{{ d.valor }}</strong>
+      @if (d.faixa) {
+        <span>{{ d.faixa }}</span>
+      }
+      <span class="secundario">{{ d.descricao }}</span>
+    </div>
+  }
+  <p class="anuncio" aria-live="polite">
+    @if (detalhe(); as d) {
+      {{ d.valor }}, {{ d.faixa ? d.faixa + ', ' : '' }}{{ d.descricao }}
+    }
+  </p>
+</div>
+
+<ul class="legenda">
+  <li>
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path class="baixo" d="M8,14.5 L14.5,3.5 L1.5,3.5 Z" /></svg
+    >Baixo
+  </li>
+  <li>
+    <svg viewBox="0 0 16 16" aria-hidden="true"><circle class="na-faixa" cx="8" cy="8" r="5" /></svg
+    >Na faixa
+  </li>
+  <li>
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path class="alto" d="M8,1.5 L14.5,12.5 L1.5,12.5 Z" /></svg
+    >Alto
+  </li>
+  <li>
+    <svg viewBox="0 0 16 16" aria-hidden="true"><circle class="neutro" cx="8" cy="8" r="4.5" /></svg
+    >Sem meta
+  </li>
+  @if (metas(); as m) {
+    <li>
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <rect class="meta" x="1" y="3" width="14" height="10" rx="2" />
+      </svg>
+      Meta em jejum e antes da refeição: {{ m.preMin }} a {{ m.preMax }}
+    </li>
+    <li>
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <line class="limite" x1="0" x2="16" y1="8" y2="8" />
+      </svg>
+      Linhas em {{ m.limiteBaixo }} (baixo) e {{ m.posMax }} (alto depois da refeição)
+    </li>
+  }
+</ul>
