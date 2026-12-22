@@ -1,6 +1,6 @@
 # Arquitetura: app de acompanhamento de glicemia
 
-Última atualização: 21/12/2026
+Última atualização: 22/12/2026
 
 Este documento descreve como construir o que está definido em [PROJETO.md](PROJETO.md). As escolhas técnicas abaixo são propostas, exceto as já decididas lá.
 
@@ -15,7 +15,7 @@ Navegador (celular ou computador)          Servidor gratuito
                                            +------------------+
 ```
 
-- **Uma única publicação:** o Quarkus entrega a API e os arquivos do Angular no mesmo endereço. Isso simplifica o login e ocupa só um serviço gratuito.
+- **Uma única publicação:** o Quarkus entrega a API e os arquivos do Angular no mesmo endereço. Isso simplifica o login e ocupa só um serviço gratuito. Endereços que só existem no Angular, como `/historico`, recebem a página inicial. Só os arquivos com código no nome ficam em cache; os demais são conferidos a cada acesso, para as atualizações chegarem logo.
 - **Local primeiro:** as telas leem e gravam no IndexedDB, o banco de dados do navegador. A sincronização acontece em segundo plano, com o app aberto.
 - **Cores e resumo calculados no Angular:** assim funcionam offline, com a regra em um só lugar. Mudar a meta recalcula também o histórico.
 

@@ -125,6 +125,65 @@
     </build>
 
     <profiles>
+        <!-- Inclui as telas no pacote: -Dtelas. Antes, compilar a interface com "npx ng build". -->
+        <profile>
+            <id>telas</id>
+            <activation>
+                <property>
+                    <name>telas</name>
+                </property>
+            </activation>
+            <properties>
+                <telas.pasta>${project.basedir.parentFile}/interface/dist/interface/browser</telas.pasta>
+            </properties>
+            <build>
+                <plugins>
+                    <plugin>
+                        <artifactId>maven-enforcer-plugin</artifactId>
+                        <version>3.6.1</version>
+                        <executions>
+                            <execution>
+                                <id>telas-compiladas</id>
+                                <goals>
+                                    <goal>enforce</goal>
+                                </goals>
+                                <configuration>
+                                    <rules>
+                                        <requireFilesExist>
+                                            <message>Telas não encontradas. Rode "npx ng build" na pasta interface.</message>
+                                            <files>
+                                                <file>${telas.pasta}/index.html</file>
+                                                <file>${telas.pasta}/ngsw.json</file>
+                                            </files>
+                                        </requireFilesExist>
+                                    </rules>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <artifactId>maven-resources-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>copiar-telas</id>
+                                <phase>process-resources</phase>
+                                <goals>
+                                    <goal>copy-resources</goal>
+                                </goals>
+                                <configuration>
+                                    <outputDirectory>${project.build.outputDirectory}/META-INF/resources</outputDirectory>
+                                    <resources>
+                                        <resource>
+                                            <directory>${telas.pasta}</directory>
+                                        </resource>
+                                    </resources>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
         <profile>
             <id>native</id>
             <activation>

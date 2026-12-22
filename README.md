@@ -38,6 +38,19 @@ O e-mail e a senha do administrador estão em `servidor/.env`. Se o arquivo não
 
 O registro offline funciona também assim, com a página já aberta. Abrir o app sem internet e instalá-lo exigem a versão de produção (`npx ng build`) servida por HTTPS ou em `localhost`.
 
+## Gerar a versão de produção
+
+Um único pacote, com a API e as telas no mesmo endereço. No PowerShell, a partir desta pasta e com o `JAVA_HOME` definido como acima:
+
+```powershell
+cd interface; npx ng build
+cd ..\servidor; .\mvnw.cmd clean package -Dtelas
+```
+
+O resultado fica em `servidor/target/quarkus-app/` e inicia com `java -jar quarkus-run.jar`. A conexão com o banco vem das variáveis citadas em `application.properties`.
+
+Sem `-Dtelas`, o pacote sai só com a API.
+
 ## Testes
 
 ```powershell
