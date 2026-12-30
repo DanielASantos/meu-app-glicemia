@@ -1,6 +1,6 @@
 # Definição do projeto: app de acompanhamento de glicemia
 
-Última atualização: 18/12/2026
+Última atualização: 30/12/2026
 
 Como ler: **Decidido** veio da entrevista. **Proposto** é uma sugestão ainda não confirmada.
 
@@ -99,7 +99,7 @@ Valores iniciais, baseados em referências comuns para adultos que não estão g
 - **Decidido:** Angular com TypeScript na interface.
 - **Decidido:** banco de dados PostgreSQL.
 - **Decidido:** app web instalável (PWA). Como o Quarkus roda no servidor, o registro offline fica a cargo do Angular, que guarda os dados no navegador e os sincroniza depois.
-- **Decidido:** hospedagem em ambiente gratuito, com o provedor ainda a escolher.
+- **Decidido:** hospedagem gratuita, com o app no Render e o banco no Neon, ambos na Virgínia (EUA). Sem cartão cadastrado, passar do limite suspende o serviço em vez de gerar cobrança.
 - **Atenção à hospedagem:** planos gratuitos costumam ter pouca memória. O Quarkus pode ser compilado como executável nativo, que consome menos memória e inicia mais rápido, mas a compilação é mais demorada.
 
 ## 8. Fora da primeira versão
@@ -118,10 +118,12 @@ Valores iniciais, baseados em referências comuns para adultos que não estão g
 | Risco | Como tratar |
 |---|---|
 | A cor sozinha pode não transmitir a gravidade de um valor muito baixo | Risco aceito: decidido não exibir aviso. Reavaliar se o público mudar |
-| Planos gratuitos podem pausar o serviço ou não incluir backup | Conferir os limites antes de escolher e prever uma cópia dos dados |
+| Planos gratuitos podem pausar o serviço ou não incluir backup | Limites conferidos em 30/12/2026 (ver ARQUITETURA.md). Fazer uma cópia diária do banco fora do provedor |
+| Dados de saúde ficam em servidores nos EUA | Risco aceito ao escolher o Render, que não tem região no Brasil. Reavaliar se o público mudar |
+| O Render não recomenda o plano gratuito para produção | Aceito para uso familiar. O registro offline cobre as pausas |
 | O mesmo registro editado offline em dois aparelhos | Definir uma regra de conflito, como manter a edição mais recente |
 | Aparelho compartilhado expõe dados guardados offline | Apagar os dados locais ao sair da conta, após sincronizar |
 
 ## 10. Perguntas em aberto
 
-1. Qual provedor gratuito usar para o app e o banco de dados? A resolver antes de publicar.
+Nenhuma no momento.

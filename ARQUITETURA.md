@@ -1,6 +1,6 @@
 # Arquitetura: app de acompanhamento de glicemia
 
-Última atualização: 22/12/2026
+Última atualização: 30/12/2026
 
 Este documento descreve como construir o que está definido em [PROJETO.md](PROJETO.md). As escolhas técnicas abaixo são propostas, exceto as já decididas lá.
 
@@ -148,11 +148,24 @@ No celular, o menu fica embaixo. Em telas maiores, fica na lateral.
 | 3. Contas (concluída em 21/12/2026) | Convites, nova senha e metas pessoais | Duas contas funcionam sem uma ver os dados da outra |
 | 4. Offline (concluída em 21/12/2026) | Instalação, IndexedDB e sincronização | Registros feitos em modo avião chegam ao servidor sem perda nem duplicata |
 | 5. Análise (concluída em 21/12/2026) | Gráfico e resumo | Os números conferem com um conjunto de dados conhecido |
-| 6. Publicação | Angular entregue pelo Quarkus, provedor gratuito, HTTPS e backup | O app funciona pela internet e um backup foi restaurado com sucesso |
+| 6. Publicação (em andamento) | Angular entregue pelo Quarkus, provedor gratuito, HTTPS e backup | O app funciona pela internet e um backup foi restaurado com sucesso |
 
 Na etapa 2, o registro já usa `id` gerado no aparelho e `revisao`, para a etapa 4 não exigir mudança no banco.
 
-## 10. A decidir
+## 10. Publicação
 
-- Provedor gratuito. Verificar memória, pausa por inatividade, limite e validade do banco, e backup.
-- Executável nativo ou Java tradicional, conforme a memória do provedor.
+**App no Render, banco no Neon**, ambos na Virgínia (EUA), para ficarem próximos. O Render monta a imagem a partir do `Dockerfile` e das definições do `render.yaml`.
+
+| Limite gratuito (conferido em 30/12/2026) | Render | Neon |
+|---|---|---|
+| Recursos | 512 MB de memória, cerca de 0,1 CPU | 1 GB por projeto, 100 CU-horas por mês |
+| Tráfego mensal | 5 GB | 5 GB por projeto |
+| Sem uso | Dorme após 15 minutos | Suspende após 5 minutos |
+| Backup | Não se aplica | Volta até 6 horas, sem cópias agendadas |
+
+- **Conexões:** as paradas são fechadas antes de o Neon suspender, e a espera por uma nova é de até 20 segundos.
+- **Java tradicional por enquanto:** com 0,1 CPU e 512 MB simulados no computador, o app usou cerca de 160 MB, iniciou em 60 a 70 segundos e levou de 6 a 17 segundos no login. O cache AOT do Java quase não mudou o início.
+
+**A decidir**
+- Executável nativo, se a espera ao acordar incomodar no uso real. Ele deve reduzir o início, mas não necessariamente o login, em que pesa o cálculo da senha.
+- Como fazer e guardar a cópia diária do banco. Nunca no repositório, que é público.

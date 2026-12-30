@@ -1,0 +1,10 @@
+# Só o necessário para compilar. Nada de senhas nem de arquivos gerados.
+*
+!interface
+!servidor
+interface/node_modules
+interface/dist
+interface/.angular
+servidor/target
+**/.env
+**/.env.*

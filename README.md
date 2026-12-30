@@ -51,6 +51,24 @@ O resultado fica em `servidor/target/quarkus-app/` e inicia com `java -jar quark
 
 Sem `-Dtelas`, o pacote sai só com a API.
 
+## Publicar
+
+O app fica no Render e o banco no Neon. Os limites estão em [ARQUITETURA.md](ARQUITETURA.md).
+
+**1. Banco:** no Neon, crie um projeto com PostgreSQL 17 na região AWS US East 1 (N. Virginia). Copie o endereço da conexão **direta**, sem `-pooler` no nome, porque a atualização do banco pelo Flyway precisa dela.
+
+**2. App:** no Render, crie um Blueprint a partir deste repositório e preencha:
+
+| Variável | Valor |
+|---|---|
+| `QUARKUS_DATASOURCE_JDBC_URL` | `jdbc:postgresql://ENDERECO/BANCO?sslmode=verify-full&sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory` |
+| `QUARKUS_DATASOURCE_USERNAME` e `QUARKUS_DATASOURCE_PASSWORD` | Usuário e senha do Neon, que não vão no endereço |
+| `ADMIN_NOME`, `ADMIN_EMAIL` e `ADMIN_SENHA` | Primeiro administrador. Use uma senha nova e forte |
+
+**3. Depois do primeiro login:** apague `ADMIN_SENHA` no painel do Render. Ela só serve para criar a conta.
+
+Para conferir se a imagem compila: `docker build -t glicemia .`
+
 ## Testes
 
 ```powershell
